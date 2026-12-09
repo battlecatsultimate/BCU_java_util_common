@@ -9,9 +9,44 @@ import common.system.VImg;
 import common.system.fake.FakeGraphics;
 import common.system.fake.FakeImage;
 import common.system.fake.ImageBuilder;
+import common.system.files.VFile;
 import common.util.anim.ImgCut;
 
 public class Res extends ImgCore {
+
+	// Fever HUD loading
+	private static final float FEVER_POINTS_CAP_L = 20f, FEVER_POINTS_CAP_R = 21f;
+
+	public static void readFeverHud(FakeImage[] parts) {
+		BCAuxAssets aux = CommonStatic.getBCAssets();
+
+		aux.feverPoints = null;
+		aux.feverGauge = null;
+
+		if (parts.length <= 159)
+			return;
+
+		String path = "./org/battle/fever/FeverEffect";
+
+		if (VFile.get(path + ".png") == null || VFile.get(path + ".imgcut") == null)
+			return;
+
+		FakeImage[] gauge = ImgCut.newIns(path + ".imgcut").cut(new VImg(path + ".png").getImg());
+
+		if (gauge.length < 10)
+			return;
+
+		FakeImage bar = parts[106];
+		int capR = (int) FEVER_POINTS_CAP_R;
+
+		aux.feverPoints = new VImg[] {
+				new VImg(bar.getSubimage(0, 0, (int) FEVER_POINTS_CAP_L, bar.getHeight())),
+				new VImg(parts[107]),
+				new VImg(bar.getSubimage(bar.getWidth() - capR, 0, capR, bar.getHeight())),
+				new VImg(parts[159])
+		};
+		aux.feverGauge = new VImg[] { new VImg(gauge[6]), new VImg(gauge[7]), new VImg(gauge[8]), new VImg(gauge[9]) };
+	}
 
 	public static P getBase(AbEntity ae, SymCoord coor, boolean dojo) {
 		BCAuxAssets aux = CommonStatic.getBCAssets();
@@ -242,6 +277,7 @@ public class Res extends ImgCore {
 		aux.icon[1][P_IMUBLAST] = new VImg(parts[337]);
 		aux.icon[1][P_POISON] = new VImg(parts[329]);
 		aux.icon[1][P_DELAY] = new VImg(parts[389]);
+		aux.icon[1][P_CDDEC] = new VImg(parts[396]);
 
 		aux.icon[0][ABI_VKILL] = new VImg("./org/page/icons/SupervillainSlayer.png");
 		aux.icon[1][P_IMUSUMMON] = new VImg("./org/page/icons/SummonX.png");
@@ -263,6 +299,8 @@ public class Res extends ImgCore {
 		aux.icon[4][PC2_CD] = new VImg(parts[94]);
 		aux.icon[4][PC2_HB] = new VImg(parts[98]);
 		aux.icon[4][PC2_TBA] = new VImg(parts[305]);
+		aux.icon[4][PC2_ATKP] = new VImg(parts[392]);
+		aux.icon[4][PC2_HPP] = new VImg(parts[393]);
 
 		aux.icon[0][ABI_THEMEI] = new VImg("./org/page/icons/ThemeX.png");
 		aux.icon[0][ABI_TIMEI] = new VImg("./org/page/icons/TimeX.png");
@@ -328,6 +366,7 @@ public class Res extends ImgCore {
 		for (int i = 0; i < aux.maxcat.length; i++)
 			aux.maxcat[i] = new VImg(parts[i + 141]);
 
+		readFeverHud(parts);
 		ImgCut moneyCut = ImgCut.newIns("./org/page/moneySign.imgcut");
 		VImg moneyImg = new VImg("./org/page/moneySign.png");
 
