@@ -14,6 +14,7 @@ import common.util.BattleObj;
 import common.util.Data;
 import common.util.Data.Proc.POISON;
 import common.util.Data.Proc.REVIVE;
+import common.util.anim.AnimU;
 import common.util.anim.AnimU.UType;
 import common.util.anim.EAnimD;
 import common.util.anim.EAnimI;
@@ -21,6 +22,7 @@ import common.util.anim.EAnimU;
 import common.util.pack.EffAnim;
 import common.util.pack.EffAnim.*;
 import common.util.pack.Soul;
+import common.util.stage.Music;
 import common.util.stage.StageLimit;
 import common.util.unit.Level;
 import common.util.unit.Trait;
@@ -582,14 +584,6 @@ public abstract class Entity extends AbEntity {
 				back = effas().A_KB.getEAnim(KBEff.ASS);
 			if (t != INT_WARP)
 				e.kbTime += 1;
-
-			// Z-kill icon
-			if (e.health <= 0 && e.zx.tempZK && e.traits.contains(UserProfile.getBCData().traits.get(TRAIT_ZOMBIE))) {
-				EAnimD<DefEff> eae = effas().A_Z_STRONG.getEAnim(DefEff.DEF);
-				e.basis.lea.add(new EAnimCont(e.pos, e.currentLayer, eae));
-				e.basis.leaSort = true;
-				CommonStatic.setSE(SE_ZKILL);
-			}
 		}
 
 		private int deathSurge = 0;
@@ -633,7 +627,7 @@ public abstract class Entity extends AbEntity {
 		}
 
 		private void cont() {
-			if (anim.type == UType.ATK)
+			if (AnimU.isAtkType(anim.type))
 				setAnim(UType.WALK, false);
 			if (anim.type == UType.HB) {
 				e.interrupt(0, 0f);
@@ -728,20 +722,25 @@ public abstract class Entity extends AbEntity {
 
 		private final Entity e;
 
-		/**
-		 * const field, attack count
-		 */
-		private final int multi;
+		//attack count of the attack set which is currently used
+		private int multi;
+		//attack sets which can be used, the weights are in the same order
+		private final int[] sets;
+		private final int[] setWeights;
+		//attack set which is currently used
+		private int curSet;
+		//indexes of the attacks of the current attack set
+		private int[] setAtks;
+		//position inside of the attack sets
+		private int seqPos = -1, seqLeft = 0;
 
 		/**
 		 * atk loop FSM type
 		 */
 		private int preID;
 
-		/**
-		 * pre-atk time const field
-		 */
-		private final int[] pres;
+		//pre-atk time of the attack set which is currently used
+		private int[] pres;
 
 		/**
 		 * atk loop FSM time
@@ -750,18 +749,61 @@ public abstract class Entity extends AbEntity {
 
 		private AtkManager(Entity ent) {
 			e = ent;
-			int[][] raw = e.data.rawAtkData();
-			pres = new int[multi = raw.length];
-			for (int i = 0; i < multi; i++)
-				pres[i] = raw[i][1];
+			sets = e.data.getAtkSets();
+			setWeights = e.data.getAtkSetWeights();
+			loadSet(sets[0]);
 			attacksLeft = e.data.getAtkLoop();
 		}
 
+		private void loadSet(int set) {
+			int[][] raw = e.data.rawAtkData();
+			curSet = set;
+			setAtks = e.data.getAtkIndexes(set);
+			pres = new int[multi = setAtks.length];
+			for (int i = 0; i < multi; i++)
+				pres[i] = raw[setAtks[i]][1];
+		}
+
+		//choose the attack set for the next attack, either random by weight or in order
+		private void chooseSet() {
+			if (sets.length == 1) {
+				if (curSet != sets[0])
+					loadSet(sets[0]);
+				return;
+			}
+
+			int ind;
+
+			if (e.data.isAtkSetSequence()) {
+				if (seqLeft <= 0) {
+					seqPos = (seqPos + 1) % sets.length;
+					seqLeft = setWeights[seqPos];
+				}
+				seqLeft--;
+				ind = seqPos;
+			} else {
+				int total = 0;
+				for (int w : setWeights)
+					total += w;
+
+				int r = Math.min((int) (e.basis.r.nextFloat() * total), total - 1);
+				ind = 0;
+				while (r >= setWeights[ind]) {
+					r -= setWeights[ind];
+					ind++;
+				}
+			}
+
+			if (curSet != sets[ind])
+				loadSet(sets[ind]);
+		}
+
 		protected void startAttack() {
-			atkTime = e.data.getAnimLen();
+			chooseSet();
+			atkTime = e.data.getAnimLen(curSet);
 			preID = 0;
 			preTime = pres[0];
-			e.anim.setAnim(UType.ATK, true);
+			e.anim.setAnim(AnimU.getAtkType(curSet), true);
 		}
 
 		private void stopAtk() {
@@ -782,7 +824,7 @@ public abstract class Entity extends AbEntity {
 						if (++preID >= multi || pres[preID] != 0)
 							break;
 					}
-					tempAtk = (int) (atk0 + e.basis.r.nextFloat() * (preID - atk0));
+					tempAtk = setAtks[(int) (atk0 + e.basis.r.nextFloat() * (preID - atk0))];
 					e.basis.getAttack(e.aam.getAttack(tempAtk));
 					if (preID < multi) {
 						preTime = pres[preID];
@@ -967,16 +1009,41 @@ public abstract class Entity extends AbEntity {
 
 		private final List<POISON> list = new ArrayList<>();
 
+		//venom which were applied by an attacker with zombie killer
+		private final Set<POISON> zkill = Collections.newSetFromMap(new IdentityHashMap<>());
+
 		private PoisonToken(Entity ent) {
 			e = ent;
 		}
 
-		private void add(POISON ws) {
+		private void add(POISON ws, boolean zk) {
 			if (ws.type.unstackable)
-				list.removeIf(e -> e.type.unstackable && type(e) == type(ws));
+				list.removeIf(e -> {
+					boolean remove = e.type.unstackable && type(e) == type(ws);
+
+					if (remove)
+						zkill.remove(e);
+
+					return remove;
+				});
 			ws.prob = 0; // used as counter
 			list.add(ws);
+
+			if (zk)
+				zkill.add(ws);
+
 			getMax();
+		}
+
+		private void clear() {
+			list.clear();
+			zkill.clear();
+		}
+
+		// marks the venom as zombie kill if attacker does the zombie kill
+		private void checkZKill(POISON ws) {
+			if (zkill.contains(ws) && e.zx.canZK())
+				e.zx.tempZK = true;
 		}
 
 		private void damage(int dmg, int type) {
@@ -1003,15 +1070,27 @@ public abstract class Entity extends AbEntity {
 					ws.time--;
 					ws.prob--;// used as counter for itv
 					if (e.health > 0 && ws.prob <= 0) {
-						if (!ws.type.ignoreMetal && (e instanceof EEnemy && e.data.getTraits().contains(UserProfile.getBCData().traits.get(TRAIT_METAL)) || (e instanceof EUnit && (e.getAbi() & AB_METALIC) != 0)))
+						if (!ws.type.ignoreMetal && (e instanceof EEnemy && e.data.getTraits().contains(UserProfile.getBCData().traits.get(TRAIT_METAL)) || (e instanceof EUnit && (e.getAbi() & AB_METALIC) != 0))) {
 							e.damage += 1;
-						else
+							checkZKill(ws);
+						} else {
 							damage(ws.damage, type(ws));
+
+							if (ws.damage > 0)
+								checkZKill(ws);
+						}
 						ws.prob += ws.itv;
 					}
 				}
 			}
-			list.removeIf(w -> w.time <= 0);
+			list.removeIf(w -> {
+				if (w.time > 0)
+					return false;
+
+				zkill.remove(w);
+
+				return true;
+			});
 			getMax();
 		}
 
@@ -1322,6 +1401,27 @@ public abstract class Entity extends AbEntity {
 	 * if this list isn't empty
 	 */
 	public final List<ContAb> summoned = new ArrayList<>();
+
+	//entities which were summoned by this entity using summon ability
+	private final List<Entity> summons = new ArrayList<>();
+
+	/**
+	 * get number of summoned entities of this entity which are alive
+	 * @return amount of entities that are summoned by this entity and still exist
+	 */
+	public int getSummonCount() {
+		summons.removeIf(s -> s.dead);
+
+		return summons.size();
+	}
+
+	/**
+	 * registers an entity as summoned by this entity
+	 * @param summon entity which has been summoned by this entity
+	 */
+	public void addSummon(Entity summon) {
+		summons.add(summon);
+	}
 
 	/**
 	 * Confirmation that this entity is fully dead, not being able to be revived, etc.<br>
@@ -1764,7 +1864,12 @@ public abstract class Entity extends AbEntity {
 			}
 		}
 
-		if (!isBase)
+		Identifier<Music> hitSound = atk.matk == null ? null : atk.matk.getSound();
+
+		if (hitSound != null) {
+			if ((!isBase || basis.activeGuard != 1) && basis.sePlayed.add(hitSound.pack + ":" + hitSound.id))
+				CommonStatic.setSE(hitSound);
+		} else if (!isBase)
 			CommonStatic.setSE((basis.r.irDouble() < 0.5 ? SE_HIT_0 : SE_HIT_1));
 		else if (basis.activeGuard != 1)
 			CommonStatic.setSE(SE_HIT_BASE);
@@ -2068,7 +2173,15 @@ public abstract class Entity extends AbEntity {
 				if (atk.atk != 0 && ws.type.modifAffected)
 					ws.damage = (int) (ws.damage * (float) getDamage(atk, atk.atk) / atk.atk);
 
-				pois.add(ws);
+				// fixed damage can scale with the attack magnification of enemies or the level multiplier of units
+				if (ws.type.lvScale && ws.type.damage_type == 0) {
+					if (atk.attacker instanceof EEnemy)
+						ws.damage = (int) (ws.damage * ((EEnemy) atk.attacker).mula);
+					else if (atk.attacker instanceof EUnit)
+						ws.damage = (int) (ws.damage * ((EUnit) atk.attacker).lvMult);
+				}
+
+				pois.add(ws, (atk.abi & AB_ZKILL) > 0);
 				anim.getEff(P_POISON);
 			} else
 				anim.getEff(INV);
@@ -2227,6 +2340,7 @@ public abstract class Entity extends AbEntity {
 		if (status[P_ARMOR][0] > 0) {
 			damage = (long) (damage * (100 + status[P_ARMOR][1]) / 100.0);
 		}
+		boolean wasAlive = health > 0;
 		if (!isBase && damage > 0 && kbTime <= 0 && kbTime != -1 && (ext <= damage * hb || health < damage))
 			interrupt(INT_HB, KB_DIS[INT_HB]);
 		if (damage > 0 && isBase && basis.activeGuard == 1) {
@@ -2264,6 +2378,14 @@ public abstract class Entity extends AbEntity {
 				anim.getEff(P_LETHAL);
 			}
 			status[P_LETHAL][0]++;
+		}
+
+		// Z-kill icon, played when the damage taken here is the one that kills the zombie, regardless of how it got damaged
+		if (wasAlive && health <= 0 && zx.tempZK && traits.contains(UserProfile.getBCData().traits.get(TRAIT_ZOMBIE))) {
+			EAnimD<DefEff> eae = effas().A_Z_STRONG.getEAnim(DefEff.DEF);
+			basis.lea.add(new EAnimCont(pos, currentLayer, eae));
+			basis.leaSort = true;
+			CommonStatic.setSE(SE_ZKILL);
 		}
 
 		for (int i = 0; i < tokens.size(); i++)
@@ -2377,7 +2499,7 @@ public abstract class Entity extends AbEntity {
 	 */
 	private void cancelAllProc() {
 		weaks.list.clear();
-		pois.list.clear();
+		pois.clear();
 
 		for (int i = 0; i < REMOVABLE_PROC.length; i++)
 			if (status[REMOVABLE_PROC[i]][0] > 0)

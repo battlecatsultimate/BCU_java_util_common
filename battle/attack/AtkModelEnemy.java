@@ -31,6 +31,8 @@ public class AtkModelEnemy extends AtkModelEntity {
 
 	@Override
 	public void summon(SUMMON proc, Entity ent, Object acs, int resist) {
+		if (proc.max_summon > 0 && e.getSummonCount() >= proc.max_summon)
+			return;
 		if (resist < 100) {
 			if (proc.id == null || AbEnemy.class.isAssignableFrom(proc.id.cls)) {
 				AbEnemy ene = Identifier.getOr(proc.id, AbEnemy.class);
@@ -79,6 +81,7 @@ public class AtkModelEnemy extends AtkModelEntity {
 					ee.added(1, (int) ep);
 
 					b.tempe.add(new EntCont(ee, time));
+					e.addSummon(ee);
 
 					if (conf.same_health)
 						ee.health = e.health;
@@ -125,6 +128,7 @@ public class AtkModelEnemy extends AtkModelEntity {
 
 					eu.added(-1, (int) up);
 					b.tempe.add(new EntCont(eu, time));
+					e.addSummon(eu);
 					eu.setSummon(conf.anim_type, conf.bond_hp ? e : null);
 				}
 			}

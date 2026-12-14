@@ -586,7 +586,8 @@
             "(type.layer_type==2){ relative to summoner}]. ",
             "Summon will display [(type.anim_type==0){no}(type.anim_type==1){warp}(type.anim_type>=2){burrow}]",
             " animation[(type.anim_type==3){ and disable burrow for summoned entities}]. ",
-            "[(tba!=0){Summon will start with [(tba==-1){its attack cooldown.}(tba>0){(tba) frames of attack cooldown.}]}]"
+            "[(tba!=0){Summon will start with [(tba==-1){its attack cooldown.}(tba>0){(tba) frames of attack cooldown.}]}]",
+            "[(max_summon>0){ the summoner can have up to (max_summon) summoned entities at once.}]"
         ],
         "class": {
             "prob": {
@@ -682,6 +683,13 @@
                     "Summoned enemy enters the fight with added attack cooldown.",
                     " Set -1 to use TBA of summoned entity."
                 ]
+            },
+            "max_summon": {
+                "name": "max summons",
+                "tooltip": [
+                    "maximum number of summoned entities the summoner can have at once.",
+                    "The summoner won't summon until its summons fall under this amount. Set 0 for no limit."
+                ]
             }
         }
     },
@@ -776,7 +784,8 @@
             "(type.damage_type>0){a damage of (damage)% of target's ",
             "[(type.damage_type==1){total}(type.damage_type==2){current}(type.damage_type==3){lost}]",
             " health}] every (_dispTime(itv)). ",
-            "This effect is [(type.unstackable){not }]stackable[(type.ignoreMetal){, [(!type.modifAffected){and }]bypasses metal ability}][(type.modifAffected){, and it's damage is affected by anything that modifies the original attack's damage}]."
+            "This effect is [(type.unstackable){not }]stackable[(type.ignoreMetal){, [(!type.modifAffected){and }]bypasses metal ability}][(type.modifAffected){, and it's damage is affected by anything that modifies the original attack's damage}].",
+            "[(type.damage_type==0){[(type.lvScale){ its damage scales with the attackers magnification}]}]"
         ],
         "class": {
             "prob": {
@@ -810,6 +819,10 @@
             "type.modifAffected": {
                 "name": "Consider Abilities",
                 "tooltip": "Toggle this to make poison damage affected by damage-modifying abilities such as strong against or critical."
+            },
+            "type.lvScale": {
+                "name": "Scale with Magnification",
+                "tooltip": "Only works for fixed damage."
             }
         }
     },

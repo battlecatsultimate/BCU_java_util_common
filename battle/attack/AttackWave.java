@@ -47,7 +47,7 @@ public class AttackWave extends AttackAb {
 
 	@Override
 	public void capture() {
-		List<AbEntity> le = model.b.inRange(touch, -dire, sta, end, excludeRightEdge);
+		List<AbEntity> le = getTargetsInRange(sta, end);
 		if (incl != null)
 			le.removeIf(incl::contains);
 		capt.clear();

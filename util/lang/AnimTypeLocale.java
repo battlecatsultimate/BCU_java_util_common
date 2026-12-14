@@ -35,6 +35,7 @@ public class AnimTypeLocale {
 		Collections.addAll(TYPES, EffAnim.DefEff.values());
 		Collections.addAll(TYPES, EffAnim.KBEff.values());
 		Collections.addAll(TYPES, EffAnim.SniperEff.values());
+		Collections.addAll(TYPES, EffAnim.LethEff.values());
 		Collections.addAll(TYPES, EffAnim.SpeedEff.values());
 		Collections.addAll(TYPES, EffAnim.VolcEff.values());
 		Collections.addAll(TYPES, EffAnim.WarpEff.values());

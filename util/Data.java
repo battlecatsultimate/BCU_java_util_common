@@ -212,6 +212,8 @@ public class Data {
 				public boolean ignoreMetal;
 				@Order(3)
 				public boolean modifAffected;
+				@Order(4)
+				public boolean lvScale;
 			}
 
 			@Order(0)
@@ -589,6 +591,8 @@ public class Data {
 			public int time;
 			@Order(9)
 			public int tba;
+			@Order(10)
+			public int max_summon;
 			@Order(100)
 			public TYPE type = new TYPE();
 		}

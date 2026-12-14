@@ -30,6 +30,22 @@ public class Level implements BattleStatic, LevelInterface, Cloneable {
 		return ans;
 	}
 
+	/**
+	 * summoned units inherit talents of other summoned units
+	 * extra talents are dropped, missing talents are 0 and each value is limited to the max level of its talent
+	 * @param pc   Talent data of the unit which will receive the talents
+	 * @param from Talents to inherit
+	 * @return Talents which can be used by the given unit
+	 */
+	public static int[] inheritTalents(PCoin pc, int[] from) {
+		int[] ans = new int[pc.info.size()];
+
+		for (int i = 0; i < Math.min(ans.length, from.length); i++)
+			ans[i] = Math.min(Math.max(1, pc.info.get(i)[1]), Math.max(0, from[i]));
+
+		return ans;
+	}
+
 	public static Level lvList(Unit u, int[] arr, int[][] orbs) {
 		int talentNumber = 0;
 		PCoin coin = null;
@@ -117,7 +133,19 @@ public class Level implements BattleStatic, LevelInterface, Cloneable {
 	@Override
 	public Level clone() {
 		try {
-			return (Level) super.clone();
+			Level ans = (Level) super.clone();
+
+			// super.clone() only copies the references of the arrays, so copy them as well
+			ans.talents = talents.clone();
+
+			if (orbs != null) {
+				ans.orbs = new int[orbs.length][];
+
+				for (int i = 0; i < orbs.length; i++)
+					ans.orbs[i] = orbs[i] == null ? null : orbs[i].clone();
+			}
+
+			return ans;
 		} catch (CloneNotSupportedException ignored) {
 			if (orbs != null)
 				return new Level(level, plusLevel, talents, orbs.clone());

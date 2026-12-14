@@ -566,6 +566,7 @@
             "La invocación mostrará [(type.anim_type==0){cero animaciones}(type.anim_type==1){la animación de abducción}(type.anim_type>=2){la animación de escarbar}]",
             "[(type.anim_type==3){ y desactivará escarbar para las entidades invocadas}]. ",
             "[(tba!=0){Summon will start with [(tba==-1){its attack cooldown.}(tba>0){(tba) frames of attack cooldown.}]}]",
+            "[(max_summon>0){ The summoner can have up to (max_summon) summoned entities at once.}]",
             "[(type.fix_buff){ (_left)fixed buff(_right)}]",
             " (_left)layer type (type.layer_type)(_right)"
         ],
@@ -663,6 +664,13 @@
                     "Summoned enemy enters the fight with added attack cooldown.",
                     " Set -1 to use TBA of summoned entity."
                 ]
+            },
+            "max_summon": {
+                "name": "max summons",
+                "tooltip": [
+                    "Maximum number of summoned entities the summoner can have at once.",
+                    "The summoner won't summon until its summons fall under this amount. Set 0 for no limit."
+                ]
             }
         }
     },
@@ -757,7 +765,8 @@
             "(type.damage_type>0){un daño igual al (damage)% de la salud ",
             "[(type.damage_type==1){total}(type.damage_type==2){actual}(type.damage_type==3){perdida}]",
             " cada }](_dispTime(itv)).",
-            " Este efecto es [(type.unstackable){no }]acumulable[(type.ignoreMetal){, [(!type.modifAffected){e }]ignora la habilidad metal}][(type.modifAffected){, y su daño se ve afectado por cualquier efecto que altere el daño del ataque original}]."
+            " Este efecto es [(type.unstackable){no }]acumulable[(type.ignoreMetal){, [(!type.modifAffected){e }]ignora la habilidad metal}][(type.modifAffected){, y su daño se ve afectado por cualquier efecto que altere el daño del ataque original}].",
+            "[(type.damage_type==0){[(type.lvScale){ Su daño escala con la magnificación o el nivel del atacante.}]}]"
         ],
         "class": {
             "prob": {
@@ -791,6 +800,10 @@
             "type.modifAffected": {
                 "name": "Considerar Habilidades",
                 "tooltip": "Activa esto para ver el daño de veneno ser afectado por habilidades que modifiquen el daño como superioridad o daño crítico."
+            },
+            "type.lvScale": {
+                "name": "Escalar con Magnificación/Nivel",
+                "tooltip": "Solo funciona con daño fijo. Activa esto para que el daño escale con el atacante: los enemigos hacen más daño con mayor magnificación de ataque, las unidades con mayor nivel, igual que su ataque normal. El daño es el de un enemigo con 100% de magnificación o una unidad de nivel 1."
             }
         }
     },

@@ -104,6 +104,56 @@ public class AnimCE extends AnimCI {
 		history("initial");
 	}
 
+	/**
+	 * get the amount of additional attack animations of this animation
+	 * @return amount of attack animations other than the default one
+	 * number of times i accidentally broke stuff: 2
+	 */
+	public int getExtraAtkCount() {
+		partial();
+
+		return id.base.equals(Source.BasePath.ANIM) ? Math.max(0, anims.length - AnimU.TYPE7.length) : 0;
+	}
+
+	/**
+	 * adds an additional attack animation, which will be saved as maanim_attack-2, maanim_attack-3 and so on
+	 * @return {@code true} if the animation has been added, {@code false} if no more attack animations can be added
+	 */
+	public boolean addAtkAnim() {
+		if (getExtraAtkCount() >= AnimU.MAX_EXTRA_ATK)
+			return false;
+
+		anims = Arrays.copyOf(anims, anims.length + 1);
+		anims[anims.length - 1] = new MaAnim();
+		types = AnimU.getEntityTypes(getExtraAtkCount());
+
+		unSave("add attack animation");
+
+		return true;
+	}
+
+	/**
+	 * Removes an additional attack animation.
+	 * @param ind index of the animation inside of the animation list
+	 * @return {@code true} if the animation has been removed
+	 */
+	public boolean removeAtkAnim(int ind) {
+		if (ind < AnimU.TYPE7.length || ind >= AnimU.TYPE7.length + getExtraAtkCount())
+			return false;
+
+		MaAnim[] ans = new MaAnim[anims.length - 1];
+
+		System.arraycopy(anims, 0, ans, 0, ind);
+		System.arraycopy(anims, ind + 1, ans, ind, anims.length - ind - 1);
+
+		anims = ans;
+		types = AnimU.getEntityTypes(getExtraAtkCount());
+
+		unSave("remove attack animation");
+
+		return true;
+	}
+
 	public boolean deletable() {
 		for (UserPack p : UserProfile.getUserPacks()) {
 			for (Enemy e : p.enemies.getList())
@@ -306,6 +356,7 @@ public class AnimCE extends AnimCI {
 			anims[i] = new MaAnim();
 			anims[i].restore(is);
 		}
+		types = id.base.equals(Source.BasePath.ANIM) ? AnimU.getEntityTypes(n - AnimU.TYPE7.length) : AnimU.SOUL;
 		is = history.peek().mms.translate();
 		n = is.nextInt();
 		for (int i = 0; i < n; i++) {
@@ -399,9 +450,11 @@ public class AnimCE extends AnimCI {
 		mamodel = ori.mamodel.clone();
 		if (mamodel.confs.length < 1)
 			mamodel.confs = new int[2][6];
+		int len = 7;
 		if (isAnim) {
-			anims = new MaAnim[7];
-			for (int i = 0; i < 7; i++)
+			len = Math.max(7, Math.min(ori.anims.length, 7 + AnimU.MAX_EXTRA_ATK));
+			anims = new MaAnim[len];
+			for (int i = 0; i < len; i++)
 				if (i < ori.anims.length)
 					anims[i] = ori.anims[i].clone();
 				else
@@ -410,7 +463,7 @@ public class AnimCE extends AnimCI {
 			anims = new MaAnim[] { ori.anims.length > 0 ? ori.anims[0].clone() : new MaAnim() };
 		}
 		loader.setNum(ori.getNum().cloneImage());
-		types = isAnim ? AnimU.TYPE7 : AnimU.SOUL;
+		types = isAnim ? AnimU.getEntityTypes(len - 7) : AnimU.SOUL;
 		parts = imgcut.cut(ori.getNum());
 		if (ori instanceof AnimU<?>) {
 			AnimU<?> au = (AnimU<?>) ori;

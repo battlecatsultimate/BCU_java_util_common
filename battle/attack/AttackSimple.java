@@ -39,7 +39,10 @@ public class AttackSimple extends AttackAb {
 		if((eab & AB_CKILL) > 0)
 			touch |= TCH_CORPSE;
 
-		dire *= mask.getDire();
+		if (mask.getDire() == DIRE_ALL || mask.getDire() == DIRE_SELF)
+			hitMode = mask.getDire();
+		else
+			dire *= mask.getDire();
 	}
 
 	public AttackSimple(Entity attacker, AtkModelAb ent, int ATK, List<Trait> tr, int eab, Proc proc, float p0, float p1, MaskAtk mask, int layer, boolean isLongAtk, int ind) {
@@ -50,7 +53,7 @@ public class AttackSimple extends AttackAb {
 	@Override
 	public void capture() {
 		float pos = model.getPos();
-		List<AbEntity> le = model.b.inRange(touch, -dire, sta, end, excludeRightEdge);
+		List<AbEntity> le = getTargetsInRange(sta, end);
 		if(attacker != null && isLongAtk && !le.contains(model.b.getBase(attacker.dire))) {
 			if(attacker.dire == -1 && dire == -1 && sta <= model.b.getBase(attacker.dire).pos)
 				le.add(model.b.getBase(attacker.dire));

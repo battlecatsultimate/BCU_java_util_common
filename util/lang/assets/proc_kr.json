@@ -529,6 +529,7 @@
             "[(type.same_health){소환자와 같은 체력[(type.bond_hp){이고 소환자화 연동된 상태로}(!type.bond_hp){으로}] }]",
             "[(type.anim_type==0){평범하게 소환}(type.anim_type==1){워프 에니메이션과 함께 소환}(type.anim_type>=2){버로우 애니메이션과 함께 소환}](_right) ",
             "[(tba!=0){Summon will start with [(tba==-1){its attack cooldown.}(tba>0){(tba) frames of attack cooldown.}]}]",
+            "[(max_summon>0){ The summoner can have up to (max_summon) summoned entities at once.}]",
             "[(type.fix_buff){ (_left)fixed buff(_right)}]",
             " (_left)layer type (type.layer_type)(_right)"
         ],
@@ -626,6 +627,13 @@
                     "Summoned enemy enters the fight with added attack cooldown.",
                     " Set -1 to use TBA of summoned entity."
                 ]
+            },
+            "max_summon": {
+                "name": "max summons",
+                "tooltip": [
+                    "Maximum number of summoned entities the summoner can have at once.",
+                    "The summoner won't summon until its summons fall under this amount. Set 0 for no limit."
+                ]
             }
         }
     },
@@ -696,7 +704,8 @@
         "format": [
             "(prob)% 확률로 (_dispTime(time)) 동안 매 (_dispTime(itv)) 마다 맹독 (_left)중첩 [(type.unstackable){불}]가능하며 ",
             "[(type.damage_type==0){일정한 데미지 (damage)로 공격}",
-            "(type.damage_type>0){타겟의 [(type.damage_type==1){최대 체력의}(type.damage_type==2){현재 체력의}(type.damage_type==3){감소된 체력의}] (damage)% 만큼 공격}](_right)"
+            "(type.damage_type>0){타겟의 [(type.damage_type==1){최대 체력의}(type.damage_type==2){현재 체력의}(type.damage_type==3){감소된 체력의}] (damage)% 만큼 공격}](_right)",
+            "[(type.damage_type==0){[(type.lvScale){ Its damage scales with the attacker's magnification or level.}]}]"
         ],
         "class": {
             "prob": {
@@ -730,6 +739,10 @@
             "type.modifAffected": {
                 "name": "Consider Abilities",
                 "tooltip": "Toggle this to make poison damage affected by damage-modifying abilities such as strong against or critical."
+            },
+            "type.lvScale": {
+                "name": "Scale with Magnification/Level",
+                "tooltip": "Only works for fixed damage. Toggle this to scale the damage with the attacker: enemies deal more damage with a higher attack magnification, units deal more damage with a higher level, the same way their regular attack does. The damage is the damage of an enemy with 100% magnification or a unit of level 1."
             }
         }
     },

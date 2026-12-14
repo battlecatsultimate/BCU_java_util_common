@@ -528,10 +528,15 @@ public class Editors {
 				t.type.unstackable = false;
 				t.type.ignoreMetal = false;
 				t.type.modifAffected = false;
+				t.type.lvScale = false;
 			} else {
 				t.time = Math.max(1, t.time);
 				t.itv = Math.max(1, t.itv);
 				t.type.damage_type = MathUtil.clip(t.type.damage_type, 0, 3);
+
+				// only fixed damage can scale with the magnification or level
+				if (t.type.damage_type != 0)
+					t.type.lvScale = false;
 			}
 		}));
 

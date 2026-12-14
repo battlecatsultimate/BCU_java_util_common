@@ -28,9 +28,9 @@ public class AttackBlast extends AttackAb {
         List<AbEntity> le = new ArrayList<>();
 
         if (stage == 0)
-            le.addAll(model.b.inRange(touch, -dire, sta, end, excludeRightEdge));
+            le.addAll(getTargetsInRange(sta, end));
         else // todo: figure out if sta is always rightmost and end is always leftmost
-            le.addAll(model.b.inRange(touch, -dire, sta + EXPLOSION_SHIFT * stage, end - EXPLOSION_SHIFT * stage, excludeRightEdge, 150 + (EXPLOSION_SHIFT * (stage - 1) * 2)));
+            le.addAll(getTargetsInRange(sta + EXPLOSION_SHIFT * stage, end - EXPLOSION_SHIFT * stage, 150 + (EXPLOSION_SHIFT * (stage - 1) * 2)));
         for (AbEntity e : le)
             if (e instanceof Entity && !bcapt.contains((Entity) e))
                 capt.add(e);

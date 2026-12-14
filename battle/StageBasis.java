@@ -48,6 +48,9 @@ public class StageBasis extends BattleObj {
 	public final List<EAnimCont> ebaseSmoke = new ArrayList<>();
 	public final List<EAnimCont> ubaseSmoke = new ArrayList<>();
 	public final Set<EneRand> rege = new HashSet<>();
+
+	//Custom hit sounds which already played in this frame
+	public final Set<String> sePlayed = new HashSet<>();
 	public final int[] conf;
 	public final CopRand r;
 	public final Recorder rx = new Recorder();
@@ -694,6 +697,8 @@ public class StageBasis extends BattleObj {
 	 * entities
 	 */
 	protected void update() {
+		sePlayed.clear();
+
 		boolean active = isActive();
 		if (midH != -1 && bgEffect != null && !bgEffectInitialized) {
 			bgEffect.initialize(st.len, battleHeight, midH, bg);

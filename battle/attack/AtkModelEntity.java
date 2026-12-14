@@ -115,19 +115,30 @@ public abstract class AtkModelEntity extends AtkModelAb {
 	 * get the attack, for display only
 	 */
 	public int getAtk() {
-		int ans = 0, temp = 0, c = 1;
 		int[][] raw = data.rawAtkData();
-		for (int i = 0; i < raw.length; i++)
-			if (raw[i][1] > 0) {
-				ans += temp / c;
-				temp = data.getAtkModel(i).getDire() > 0 ? atks[i] : 0;
-				c = 1;
-			} else {
-				temp += data.getAtkModel(i).getDire() > 0 ? atks[i] : 0;
-				c++;
-			}
-		ans += temp / c;
-		return ans;
+		int[] sets = data.getAtkSets();
+		int[] weights = data.getAtkSetWeights();
+		long sum = 0, total = 0;
+
+		for (int s = 0; s < sets.length; s++) {
+			int ans = 0, temp = 0, c = 1;
+
+			for (int i : data.getAtkIndexes(sets[s]))
+				if (raw[i][1] > 0) {
+					ans += temp / c;
+					temp = data.getAtkModel(i).hitsOpponents() ? atks[i] : 0;
+					c = 1;
+				} else {
+					temp += data.getAtkModel(i).hitsOpponents() ? atks[i] : 0;
+					c++;
+				}
+			ans += temp / c;
+
+			sum += (long) ans * weights[s];
+			total += weights[s];
+		}
+
+		return (int) (sum / Math.max(1, total));
 	}
 
 	/**
