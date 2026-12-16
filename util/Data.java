@@ -441,6 +441,44 @@ public class Data {
 			public int fade_in;
 			@Order(8)
 			public int fade_out;
+			@Order(9)
+			public String color = "";
+			@Order(100)
+			public TYPE type = new TYPE();
+		}
+
+		/**
+		 * moves the camera, see {@link common.battle.CameraMove}.
+		 */
+		@JsonClass(noTag = NoTag.LOAD)
+		public static class CAMERA extends ProcItem {
+
+			@JsonClass(noTag = NoTag.LOAD)
+			public static class TYPE extends IntType {
+
+				@Order(0)
+				public boolean on_hit;
+				@Order(1)
+				public boolean lock;
+				@Order(2)
+				public boolean go_back;
+
+			}
+
+			@Order(0)
+			public int prob;
+			@Order(1)
+			public int parent;
+			@Order(2)
+			public int x;
+			@Order(3)
+			public int y;
+			@Order(4)
+			public int zoom;
+			@Order(5)
+			public int speed;
+			@Order(6)
+			public int time;
 			@Order(100)
 			public TYPE type = new TYPE();
 		}
@@ -1023,6 +1061,8 @@ public class Data {
 		public final MULTCOUNT CDDEC = new MULTCOUNT();
 		@Order(67)
 		public final TEXT TEXT = new TEXT();
+		@Order(68)
+		public final CAMERA CAMERA = new CAMERA();
 
 		// Talent orbs, shouldn't be given @Order unless allowed as editable fields
 		public final MINIVOLC MINIDEATHSURGE = new MINIVOLC(); // TODO: implement this as a normal ability?
@@ -1416,7 +1456,8 @@ public class Data {
 	public static final int P_IMUDELAY = 65;
 	public static final int P_CDDEC = 66; // Decreases cooldown
 	public static final int P_TEXT = 67; // Shows a text on the screen
-	public static final byte PROC_TOT = 68;
+	public static final int P_CAMERA = 68; // Moves the camera
+	public static final byte PROC_TOT = 69;
 	public static final byte PROC_WIDTH = 6;
 
 	public static final int SCORE_WEAK = 0;
@@ -1498,7 +1539,8 @@ public class Data {
 			false, //delay
 			true, //imu delay
 			true, //cooldown decrease
-			false //text
+			false, //text
+			false //camera
 	};
 
 	/**

@@ -1,11 +1,13 @@
 package common.battle;
 
 import common.battle.entity.Entity;
+import common.util.BattleObj;
 
 //text displayed on top of the battle field, for example the "Can't deploy any more!" message.
-public class InfoText {
+public class InfoText extends BattleObj {
 
 	public static final int DEF_TIME = 150;
+	public static final int DEF_COLOR = 0xFFFFFF;
 	/**
 	 * amount of frames each letter takes to appear if typewriter is enabled.
 	 * It gets lowered for long texts so the full text is visible before it starts fading out
@@ -22,13 +24,15 @@ public class InfoText {
 	public final int time, fadeIn, fadeOut;
 	//typerwitter style display
 	public final boolean typewriter;
+	//fill color of the letters as 0xRRGGBB
+	public final int color;
 	private int age = 0;
 
 	public InfoText(String text) {
-		this(text, 0, 0, null, 1f, DEF_TIME, 0, 0, false);
+		this(text, 0, 0, null, 1f, DEF_TIME, 0, 0, false, DEF_COLOR);
 	}
 
-	public InfoText(String text, float x, float y, Entity parent, float size, int time, int fadeIn, int fadeOut, boolean typewriter) {
+	public InfoText(String text, float x, float y, Entity parent, float size, int time, int fadeIn, int fadeOut, boolean typewriter, int color) {
 		this.text = text == null ? "" : text;
 		this.x = x;
 		this.y = y;
@@ -38,6 +42,23 @@ public class InfoText {
 		this.fadeIn = Math.max(0, fadeIn);
 		this.fadeOut = Math.max(0, fadeOut);
 		this.typewriter = typewriter;
+		this.color = color;
+	}
+
+	/**
+	 * @param hex color written as RRGGBB, the # in front is optional
+	 * @return the color as 0xRRGGBB, or -1 if the text isn't a valid color
+	 */
+	public static int parseColor(String hex) {
+		if (hex == null)
+			return -1;
+
+		String str = hex.trim();
+
+		if (str.startsWith("#"))
+			str = str.substring(1);
+
+		return str.matches("[0-9a-fA-F]{6}") ? Integer.parseInt(str, 16) : -1;
 	}
 
 	public void update() {

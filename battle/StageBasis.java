@@ -74,6 +74,10 @@ public class StageBasis extends BattleObj {
 	//Texts displayed on the battle field, drawn by the platform
 	public final List<InfoText> infoTexts = new CopyOnWriteArrayList<>();
 	private InfoText catLimitText = null;
+	//latest camera movement, applied by the platform
+	public CameraMove camera = null;
+	//counts the updates, so the platform knows how far to move the camera
+	public int cameraTick = 0;
 
 	public float siz;
 	public int work_lv, money, maxMoney, cannon, maxCannon, upgradeCost, maxNum, pos, score;
@@ -279,7 +283,7 @@ public class StageBasis extends BattleObj {
 			return;
 		}
 
-		catLimitText = new InfoText(CAT_LIMIT_TEXT, 0, CAT_LIMIT_TEXT_Y, null, 1f, CAT_LIMIT_TEXT_TIME, 0, CAT_LIMIT_TEXT_FADE, false);
+		catLimitText = new InfoText(CAT_LIMIT_TEXT, 0, CAT_LIMIT_TEXT_Y, null, 1f, CAT_LIMIT_TEXT_TIME, 0, CAT_LIMIT_TEXT_FADE, false, InfoText.DEF_COLOR);
 		infoTexts.add(catLimitText);
 	}
 
@@ -745,6 +749,10 @@ public class StageBasis extends BattleObj {
 
 		infoTexts.forEach(InfoText::update);
 		infoTexts.removeIf(InfoText::done);
+
+		cameraTick++;
+		if (camera != null)
+			camera.update();
 
 		boolean active = isActive();
 		if (midH != -1 && bgEffect != null && !bgEffectInitialized) {

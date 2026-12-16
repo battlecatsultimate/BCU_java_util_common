@@ -1,6 +1,7 @@
 package common.util.lang;
 
 import common.CommonStatic;
+import common.battle.CameraMove;
 import common.battle.InfoText;
 import common.pack.Identifier;
 import common.pack.UserProfile;
@@ -542,6 +543,31 @@ public class Editors {
 					t.time = InfoText.DEF_TIME;
 				t.fade_in = Math.max(0, t.fade_in);
 				t.fade_out = Math.max(0, t.fade_out);
+				int color = InfoText.parseColor(t.color);
+				t.color = color < 0 ? "" : String.format("#%06X", color);
+			}
+		}));
+
+		map().put("CAMERA", new EditControl<>(Proc.CAMERA.class, (t) -> {
+			t.prob = MathUtil.clip(t.prob, 0, 100);
+			if (t.prob == 0) {
+				t.parent = 0;
+				t.x = 0;
+				t.y = 0;
+				t.zoom = 0;
+				t.speed = 0;
+				t.time = 0;
+				t.type.on_hit = false;
+				t.type.lock = false;
+				t.type.go_back = false;
+			} else {
+				t.parent = MathUtil.clip(t.parent, CameraMove.ENEMY_BASE, CameraMove.TARGET);
+				t.zoom = MathUtil.clip(t.zoom, 0, 100);
+				if (t.speed <= 0)
+					t.speed = CameraMove.DEF_SPEED;
+				t.speed = Math.min(100, t.speed);
+				if (t.time <= 0)
+					t.time = CameraMove.DEF_TIME;
 			}
 		}));
 

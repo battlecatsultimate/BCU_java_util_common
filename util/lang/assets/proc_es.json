@@ -1617,6 +1617,10 @@
                 "name": "fade out",
                 "tooltip": "Frames the text takes to fade out"
             },
+            "color": {
+                "name": "color",
+                "tooltip": "Color of the text as a hex code, for example #FF0000. Empty is white"
+            },
             "type.on_hit": {
                 "name": "on hit",
                 "tooltip": "Shows the text when the attack hits, once for every entity it hits. Otherwise it is shown once when the attack is used"
@@ -1624,6 +1628,59 @@
             "type.typewriter": {
                 "name": "typewriter",
                 "tooltip": "The letters appear one after another"
+            }
+        }
+    },
+    "CAMERA": {
+        "abbr_name": "camera",
+        "full_name": "Camera Movement",
+        "tooltip": "Moves the camera",
+        "format": [
+            "(prob)% chance to move the camera [(type.on_hit){when it hits}(!type.on_hit){when attacking}]",
+            "Moves to [(parent==0){the enemy base}(parent==1){the player base}(parent==2){the attacker}(parent==3){the entity that got hit}], for (_dispTime(time))",
+            "[(type.lock){Player can't move the camera}]",
+            "[(type.go_back){The camera returns afterwards}]"
+        ],
+        "class": {
+            "prob": {
+                "name": "chance",
+                "tooltip": null
+            },
+            "parent": {
+                "name": "parent",
+                "tooltip": "Origin of the position, 0: enemy base, 1: player base, 2: the entity using the attack, 3: the entity that got hit (needs on hit)"
+            },
+            "x": {
+                "name": "x",
+                "tooltip": "Horizontal offset in distance units, positive is right"
+            },
+            "y": {
+                "name": "y",
+                "tooltip": "Vertical offset in distance units, positive is down"
+            },
+            "zoom": {
+                "name": "zoom",
+                "tooltip": "1 is zoomed out the most, 100 zoomed in the most, 0 keeps the current zoom"
+            },
+            "speed": {
+                "name": "zoom speed",
+                "tooltip": "1 to 100, percentage of the remaining way the camera travels each frame"
+            },
+            "time": {
+                "name": "time",
+                "tooltip": "How many frames the camera is controlled before it is released"
+            },
+            "type.on_hit": {
+                "name": "on hit",
+                "tooltip": "Moves the camera when the attack hits"
+            },
+            "type.lock": {
+                "name": "camera lock",
+                "tooltip": "The player can't move the camera during the movement"
+            },
+            "type.go_back": {
+                "name": "return",
+                "tooltip": "The camera returns to where it was before"
             }
         }
     }
