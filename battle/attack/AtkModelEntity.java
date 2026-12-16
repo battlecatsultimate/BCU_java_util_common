@@ -1,5 +1,6 @@
 package common.battle.attack;
 
+import common.battle.InfoText;
 import common.battle.data.*;
 import common.battle.entity.EEnemy;
 import common.battle.entity.EUnit;
@@ -7,6 +8,7 @@ import common.battle.entity.Entity;
 import common.util.BattleObj;
 import common.util.Data;
 import common.util.Data.Proc.SUMMON;
+import common.util.Data.Proc.TEXT;
 import common.util.stage.StageLimit;
 import common.util.unit.Level;
 
@@ -31,6 +33,9 @@ public abstract class AtkModelEntity extends AtkModelAb {
 
 		return new AtkModelUnit(e, treasure, level, pcoin, lv);
 	}
+
+	//texts of text abilities that can be on the screen at once
+	private static final int MAX_INFO_TEXT = 64;
 
 	protected final MaskEntity data;
 	public final Entity e;
@@ -219,6 +224,31 @@ public abstract class AtkModelEntity extends AtkModelAb {
 				summon(proc, e, e, rst);
 			}
 		}
+
+		TEXT text = atk.getProc().TEXT;
+		if (text.exists() && text.type.on_hit)
+			showText(text, e);
+	}
+	/**
+	 * shows the text of a text ability
+	 * @param text the ability
+	 * @param target the entity which got hit, null if the ability isn't triggered by a hit
+	 */
+	private void showText(TEXT text, Entity target) {
+		if (text.text == null || text.text.isEmpty() || b.infoTexts.size() >= MAX_INFO_TEXT)
+			return;
+
+		Entity parent = null;
+
+		if (text.parent == 1)
+			parent = this.e;
+		else if (text.parent == 2)
+			parent = target == null ? this.e : target;
+
+		int size = text.size > 0 ? text.size : 100;
+		int time = text.time > 0 ? text.time : InfoText.DEF_TIME;
+
+		b.infoTexts.add(new InfoText(text.text, text.x, text.y, parent, size / 100f, time, text.fade_in, text.fade_out, text.type.typewriter));
 	}
 
 	/**
@@ -252,6 +282,8 @@ public abstract class AtkModelEntity extends AtkModelAb {
 			}
 			if (getProc(ind).THEME.prob != 0 && getProc(ind).THEME.perform(b.r))
 				b.changeTheme(getProc(ind).THEME);
+			if (getProc(ind).TEXT.prob != 0 && !getProc(ind).TEXT.type.on_hit && getProc(ind).TEXT.perform(b.r))
+				showText(getProc(ind).TEXT, null);
 		}
 	}
 
@@ -286,6 +318,9 @@ public abstract class AtkModelEntity extends AtkModelAb {
 						proc.SUMMON.set(sprc);
 				} else
 					proc.get(s0).set(getProc(ind).get(s0));
+
+		if (getProc(ind).TEXT.prob != 0 && getProc(ind).TEXT.type.on_hit && getProc(ind).TEXT.perform(b.r))
+			proc.TEXT.set(getProc(ind).TEXT);
 
 		if (data instanceof CustomEntity)
 			for (int b : BCShareable) proc.getArr(b).set(getProc(ind).getArr(b));

@@ -427,12 +427,12 @@ public abstract class PackData implements IndexContainer {
         public void loadMusics() {
             String[] path = source.listFile("./musics");
 
-            HashMap<Integer, Long> loopMap = new HashMap<>();
+            HashMap<Integer, Music> oldMap = new HashMap<>();
             for (Music m : musics) {
                 if (m == null || m.id == null)
                     continue;
 
-                loopMap.put(m.id.id, m.loop);
+                oldMap.put(m.id.id, m);
             }
 
             musics.clear();
@@ -441,8 +441,14 @@ public abstract class PackData implements IndexContainer {
                     if (str.length() == 7 && str.endsWith(".ogg")) {
                         Integer ind = Data.ignore(() -> Integer.parseInt(str.substring(0, 3)));
                         if (ind != null) {
-                            long loop = loopMap.getOrDefault(ind, (long) 0);
-                            add(musics, ind, id -> new Music(id, loop, source.getFileData("./musics/" + str)));
+                            Music old = oldMap.get(ind);
+                            long loop = old == null ? 0 : old.loop;
+                            add(musics, ind, id -> {
+                                Music m = new Music(id, loop, source.getFileData("./musics/" + str));
+                                if (old != null)
+                                    m.names = old.names;
+                                return m;
+                            });
                         }
                     }
             musics.reset();

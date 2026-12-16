@@ -1,6 +1,7 @@
 package common.util.lang;
 
 import common.CommonStatic;
+import common.battle.InfoText;
 import common.pack.Identifier;
 import common.pack.UserProfile;
 import common.util.Data;
@@ -515,6 +516,32 @@ public class Editors {
 				t.id = null;
 				t.mus = null;
 				t.type = new Proc.THEME.TYPE();
+			}
+		}));
+
+		map().put("TEXT", new EditControl<>(Proc.TEXT.class, (t) -> {
+			t.prob = MathUtil.clip(t.prob, 0, 100);
+			if (t.prob == 0) {
+				t.text = "";
+				t.parent = 0;
+				t.x = 0;
+				t.y = 0;
+				t.size = 0;
+				t.time = 0;
+				t.fade_in = 0;
+				t.fade_out = 0;
+				t.type.on_hit = false;
+				t.type.typewriter = false;
+			} else {
+				if (t.text == null)
+					t.text = "";
+				t.parent = MathUtil.clip(t.parent, 0, 2);
+				if (t.size <= 0)
+					t.size = 100;
+				if (t.time <= 0)
+					t.time = InfoText.DEF_TIME;
+				t.fade_in = Math.max(0, t.fade_in);
+				t.fade_out = Math.max(0, t.fade_out);
 			}
 		}));
 

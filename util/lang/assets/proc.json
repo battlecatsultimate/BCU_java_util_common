@@ -780,7 +780,7 @@
         "format": [
             "(prob)% chance to [(type.damage_type==0){burn}(type.damage_type==1){poison}",
             "(type.damage_type==2){bleed}(type.damage_type==3){corrode}] target for (_dispTime(time)), ",
-            "dealing [(type.damage_type==0){(damage) damage}",
+            "dealing [(type.damage_type==0){[(type.lvScale){(_lvDamage(damage))}(!type.lvScale){(damage)}] damage}",
             "(type.damage_type>0){a damage of (damage)% of target's ",
             "[(type.damage_type==1){total}(type.damage_type==2){current}(type.damage_type==3){lost}]",
             " health}] every (_dispTime(itv)). ",
@@ -1649,6 +1649,62 @@
             "count": {
                 "name": "interval",
                 "tooltip": "Triggers on every N-th deployment of this unit. 2 = 2nd, 4th, 6th..."
+            }
+        }
+    },
+    "TEXT" : {
+        "abbr_name": "text",
+        "full_name": "Screen Text",
+        "tooltip": "Shows a text on screen",
+        "format": [
+            "(prob)% chance to show the text \"(text)\" [(type.on_hit){when it hits}(!type.on_hit){when attacking}]",
+            "Positioned [(parent==0){in the middle of the screen}(parent==1){at the attacker}(parent==2){at the entity that got hit}], displayed for (_dispTime(time))",
+            "[(type.typewriter){The text is typed letter by letter}]"
+        ],
+        "class": {
+            "prob": {
+                "name": "chance",
+                "tooltip": null
+            },
+            "text": {
+                "name": "text",
+                "tooltip": "The text that gets displayed"
+            },
+            "parent": {
+                "name": "parent",
+                "tooltip": "Position of Text, 0: middle of the screen, 1: the entity using the attack, 2: the entity that got hit (needs on hit)"
+            },
+            "x": {
+                "name": "x",
+                "tooltip": "Horizontal offset"
+            },
+            "y": {
+                "name": "y",
+                "tooltip": "Vertical offset"
+            },
+            "size": {
+                "name": "size",
+                "tooltip": "Size, 100 is as big as the stage name"
+            },
+            "time": {
+                "name": "time",
+                "tooltip": "How many frames the text is displayed for"
+            },
+            "fade_in": {
+                "name": "fade in",
+                "tooltip": "Frames the text takes to fade in"
+            },
+            "fade_out": {
+                "name": "fade out",
+                "tooltip": "Frames the text takes to fade out"
+            },
+            "type.on_hit": {
+                "name": "on hit",
+                "tooltip": "Shows the text when the attack hits, once for every entity it hits."
+            },
+            "type.typewriter": {
+                "name": "typewriter",
+                "tooltip": "The letters appear one after another"
             }
         }
     }

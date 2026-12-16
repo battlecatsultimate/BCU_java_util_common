@@ -8,6 +8,8 @@ import common.pack.IndexContainer.Indexable;
 import common.pack.PackData;
 import common.system.files.FileData;
 import common.util.Data;
+import common.util.lang.MultiLangCont;
+import common.util.lang.MultiLangData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +24,8 @@ public class Music implements Indexable<PackData, Music> {
 	public final Identifier<Music> id;
 	@JsonField
 	public long loop;
+	@JsonField(generic = MultiLangData.class)
+	public MultiLangData names = new MultiLangData();
 
 	public FileData data;
 
@@ -49,6 +53,19 @@ public class Music implements Indexable<PackData, Music> {
 		} else {
 			return null;
 		}
+	}
+
+	/**
+	 * Name shown next to the file name in music lists. Vanilla musics use MusicName.txt, custom musics use the name given in the pack editor.
+	 * returns an empty string if the music has no name.
+	 */
+	public String getName() {
+		if (id == null)
+			return "";
+
+		String name = Identifier.DEF.equals(id.pack) ? MultiLangCont.getStatic().MUSNAME.getCont(id.id) : names.toString();
+
+		return name == null ? "" : name;
 	}
 
 	public List<Stage> getStages() {
