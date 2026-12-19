@@ -212,6 +212,8 @@ public class Data {
 				public boolean ignoreMetal;
 				@Order(3)
 				public boolean modifAffected;
+				@Order(4)
+				public boolean lvScale;
 			}
 
 			@Order(0)
@@ -249,6 +251,8 @@ public class Data {
 							f.set(this, (f.getType().getDeclaredConstructor().newInstance()));
 						else if (f.getType() == Identifier.class)
 							f.set(this, null);
+						else if (f.getType() == String.class)
+							f.set(this, "");
 						else
 							throw new Exception("unknown field " + f.getType() + " " + f.getName());
 				} catch (Exception e) {
@@ -289,6 +293,9 @@ public class Data {
 						} else if (f.getType() == Identifier.class) {
 							if (f.get(this) != null)
 								return true;
+						} else if (f.getType() == String.class) {
+							if (f.get(this) != null && !((String) f.get(this)).isEmpty())
+								return true;
 						} else {
 							if (((IntType) f.get(this)).toInt() > 0)
 								return true;
@@ -302,6 +309,8 @@ public class Data {
 			public int get(int i) {
 				try {
 					Field f = getDeclaredFields()[i];
+					if (f.getType() == String.class || f.getType() == Identifier.class)
+						return 0;
 					return f.getType() == int.class ? f.getInt(this) : ((IntType) f.get(this)).toInt();
 				} catch (Exception e) {
 					e.printStackTrace();
@@ -334,6 +343,8 @@ public class Data {
 						fs[i].set(this, ((IntType) fs[i].getType().newInstance()).load(data[i]));
 					else if (fs[i].getType() == Identifier.class)
 						fs[i].set(this, Identifier.parseIntRaw(data[i], this.getClass()));
+					else if (fs[i].getType() == String.class)
+						continue; // text can't be stored as a number
 					else
 						throw new Exception("unknown field " + fs[i].getType() + " " + fs[i].getName());
 				return this;
@@ -378,7 +389,9 @@ public class Data {
 						else if (f.getType() == Identifier.class) {
 							Identifier<?> id = (Identifier<?>) f.get(pi);
 							f.set(this, id == null ? null : id.clone());
-						} else
+						} else if (f.getType() == String.class)
+							f.set(this, f.get(pi));
+						else
 							throw new Exception("unknown field " + f.getType() + " " + f.getName());
 				} catch (Exception e) {
 					e.printStackTrace();
@@ -390,6 +403,86 @@ public class Data {
 				return JsonEncoder.encode(this).toString();
 			}
 
+		}
+
+		/**
+		 * shows a text on the battle field, see {@link common.battle.InfoText}.
+		 * parent: 0 is the middle of the screen, 1 is the entity using the attack, 2 is the entity that got hit (needs on_hit)
+		 * If size or time are 0 their default values 100 and 150 are used
+		 */
+		@JsonClass(noTag = NoTag.LOAD)
+		public static class TEXT extends ProcItem {
+
+			@JsonClass(noTag = NoTag.LOAD)
+			public static class TYPE extends IntType {
+
+				@Order(0)
+				public boolean on_hit;
+				@Order(1)
+				public boolean typewriter;
+				@Order(2)
+				public boolean default_font;
+
+			}
+
+			@Order(0)
+			public int prob;
+			@Order(1)
+			public String text = "";
+			@Order(2)
+			public int parent;
+			@Order(3)
+			public int x;
+			@Order(4)
+			public int y;
+			@Order(5)
+			public int size;
+			@Order(6)
+			public int time;
+			@Order(7)
+			public int fade_in;
+			@Order(8)
+			public int fade_out;
+			@Order(9)
+			public String color = "";
+			@Order(100)
+			public TYPE type = new TYPE();
+		}
+
+		/**
+		 * moves the camera, see {@link common.battle.CameraMove}.
+		 */
+		@JsonClass(noTag = NoTag.LOAD)
+		public static class CAMERA extends ProcItem {
+
+			@JsonClass(noTag = NoTag.LOAD)
+			public static class TYPE extends IntType {
+
+				@Order(0)
+				public boolean on_hit;
+				@Order(1)
+				public boolean lock;
+				@Order(2)
+				public boolean go_back;
+
+			}
+
+			@Order(0)
+			public int prob;
+			@Order(1)
+			public int parent;
+			@Order(2)
+			public int x;
+			@Order(3)
+			public int y;
+			@Order(4)
+			public int zoom;
+			@Order(5)
+			public int speed;
+			@Order(6)
+			public int time;
+			@Order(100)
+			public TYPE type = new TYPE();
 		}
 
 		@JsonClass(noTag = NoTag.LOAD)
@@ -589,6 +682,8 @@ public class Data {
 			public int time;
 			@Order(9)
 			public int tba;
+			@Order(10)
+			public int max_summon;
 			@Order(100)
 			public TYPE type = new TYPE();
 		}
@@ -773,6 +868,14 @@ public class Data {
 
 		@JsonClass(noTag = NoTag.LOAD)
 		public static class LETHARGY extends ProcItem {
+
+			@JsonClass(noTag = NoTag.LOAD)
+			public static class TIMING extends IntType {
+				//also changes the wait between attacks which is already running
+				@Order(0)
+				public boolean current;
+			}
+
 			@Order(0)
 			public int prob;
 			@Order(1)
@@ -781,6 +884,8 @@ public class Data {
 			public int mult;
 			@Order(3)
 			public int type;
+			@Order(4)
+			public TIMING timing = new TIMING();
 		}
 
 		@JsonClass(noTag = NoTag.LOAD)
@@ -966,6 +1071,10 @@ public class Data {
 		public final IMUAD IMUDELAY = new IMUAD();
 		@Order(66)
 		public final MULTCOUNT CDDEC = new MULTCOUNT();
+		@Order(67)
+		public final TEXT TEXT = new TEXT();
+		@Order(68)
+		public final CAMERA CAMERA = new CAMERA();
 
 		// Talent orbs, shouldn't be given @Order unless allowed as editable fields
 		public final MINIVOLC MINIDEATHSURGE = new MINIVOLC(); // TODO: implement this as a normal ability?
@@ -1358,7 +1467,9 @@ public class Data {
 	public static final int P_DELAY = 64; // Works like Speed
 	public static final int P_IMUDELAY = 65;
 	public static final int P_CDDEC = 66; // Decreases cooldown
-	public static final byte PROC_TOT = 67;
+	public static final int P_TEXT = 67; // Shows a text on the screen
+	public static final int P_CAMERA = 68; // Moves the camera
+	public static final byte PROC_TOT = 69;
 	public static final byte PROC_WIDTH = 6;
 
 	public static final int SCORE_WEAK = 0;
@@ -1439,7 +1550,9 @@ public class Data {
 			true, //imu.lethargy
 			false, //delay
 			true, //imu delay
-			true //cooldown decrease
+			true, //cooldown decrease
+			false, //text
+			false //camera
 	};
 
 	/**

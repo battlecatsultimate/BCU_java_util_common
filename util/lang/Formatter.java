@@ -117,6 +117,15 @@ public class Formatter {
 			return "{" + (int) (buff * magnification[0]) + "%, " + (int) (buff * magnification[1]) + "%}";
 		}
 
+		// damage of venom with lvScale
+		public int lvDamage(int damage) {
+			if (isEnemy)
+				return (int) (damage * magnification[1]);
+			if (magnification.length > 2)
+				return (int) (damage * (float) magnification[2]);
+			return damage;
+		}
+
 		public String shield(int hp) {
 			return "" + (int) (hp * magnification[0]);
 		}

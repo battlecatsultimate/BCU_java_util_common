@@ -542,6 +542,7 @@
       "(_left)召喚は[(type.anim_type==1){ワープの}(type.anim_type>=2){埋葬終了の}]",
       "[(type.anim_type==3){(_left)+埋葬の無効化(_right)}]アニメーションを表示[(type.anim_type!=0){する}(type.anim_type==0){しません}](_right) ",
       "[(tba!=0){Summon will start with [(tba==-1){its attack cooldown.}(tba>0){(tba) frames of attack cooldown.}]}]",
+      "[(max_summon>0){ The summoner can have up to (max_summon) summoned entities at once.}]",
       "[(type.fix_buff){ (_left)fixed buff(_right)}]",
       " (_left)layer type (type.layer_type)(_right)"
     ],
@@ -639,6 +640,13 @@
           "Summoned enemy enters the fight with added attack cooldown.",
           " Set -1 to use TBA of summoned entity."
         ]
+      },
+      "max_summon": {
+        "name": "max summons",
+        "tooltip": [
+          "Maximum number of summoned entities the summoner can have at once.",
+          "The summoner won't summon until its summons fall under this amount. Set 0 for no limit."
+        ]
       }
     }
   },
@@ -728,9 +736,10 @@
     "tooltip": null,
     "format": [
       "(prob)%の確率で(_dispTime(time))の間毒または火傷させる。",
-      "(_dispTime(itv))経過毎に[(type.damage_type==0){(damage)ダメージ}(type.damage_type==1){最大}",
+      "(_dispTime(itv))経過毎に[(type.damage_type==0){[(type.lvScale){(_lvDamage(damage))}(!type.lvScale){(damage)}]ダメージ}(type.damage_type==1){最大}",
       "(type.damage_type==2){現在}(type.damage_type==3){損失}][(type.damage_type>0){HPの(damage)%ダメージ}]を継続して与える。",
-      "この効果は重複[(type.unstackable){不}]可能です。"
+      "この効果は重複[(type.unstackable){不}]可能です。",
+      "[(type.damage_type==0){[(type.lvScale){ Its damage scales with the attacker's magnification or level.}]}]"
     ],
     "class": {
       "prob": {
@@ -764,6 +773,10 @@
       "type.modifAffected": {
         "name": "ATKアビリティ使用",
         "tooltip": "毒のダメージを「めっぽう強い」や「クリティカル」などのダメージ修正能力の影響を受けるようにするには、これをトグルする。"
+      },
+      "type.lvScale": {
+          "name": "Scale with Magnification/Level",
+          "tooltip": "Only works for fixed damage. Toggle this to scale the damage with the attacker: enemies deal more damage with a higher attack magnification, units deal more damage with a higher level, the same way their regular attack does. The damage is the damage of an enemy with 100% magnification or a unit of level 1."
       }
     }
   },
@@ -1407,6 +1420,7 @@
       " target's TBA ",
       "[(type!=2){by}(type==2){to}] [(type==2){(mult)}(type!=2){(_abs(mult))}][(type==1){%}]",
       " for (_dispTime(time))",
+      "[(timing.current){, including the current wait}]",
       "(_right)"
     ],
     "class": {
@@ -1425,7 +1439,8 @@
       "type": {
         "name": "type",
         "tooltip": "0 for adding TBA by a value, 1 for increasing the TBA by a percentage, 2 for setting TBA to a value"
-      }
+      },
+      "timing.current": {"name": "affect current wait", "tooltip": "Also changes the time between attacks which the target is already waiting"}
     }
   },
   "IMULETH": {
@@ -1516,6 +1531,120 @@
       "count": {
         "name": "interval",
         "tooltip": "Triggers on every N-th deployment of this unit. 2 = 2nd, 4th, 6th..."
+      }
+    }
+  },
+  "TEXT" : {
+    "abbr_name": "text",
+    "full_name": "Screen Text",
+    "tooltip": "Shows a text on the screen when this attack is used or when it hits",
+    "format": [
+      "(prob)% chance to show the text \"(text)\" [(type.on_hit){when it hits}(!type.on_hit){when attacking}]",
+      "Positioned [(parent==0){in the middle of the screen}(parent==1){at the attacker}(parent==2){at the entity that got hit}], displayed for (_dispTime(time))",
+      "[(type.typewriter){The text is typed letter by letter}]"
+    ],
+    "class": {
+      "prob": {
+        "name": "chance",
+        "tooltip": null
+      },
+      "text": {
+        "name": "text",
+        "tooltip": "The text that gets displayed"
+      },
+      "parent": {
+        "name": "parent",
+        "tooltip": "Where the position is based on. 0: middle of the screen, 1: the entity using the attack, 2: the entity that got hit (needs on hit, otherwise it uses the attacker)"
+      },
+      "x": {
+        "name": "x",
+        "tooltip": "Horizontal offset in pixels of a 720 pixels high screen, positive is to the right"
+      },
+      "y": {
+        "name": "y",
+        "tooltip": "Vertical offset in pixels of a 720 pixels high screen, positive is downwards"
+      },
+      "size": {
+        "name": "size",
+        "tooltip": "Size in percent, 100 is as big as the stage name"
+      },
+      "time": {
+        "name": "time",
+        "tooltip": "How many frames the text is displayed for, 30 frames are 1 second. Default is 150"
+      },
+      "fade_in": {
+        "name": "fade in",
+        "tooltip": "Frames the text takes to fade in"
+      },
+      "fade_out": {
+        "name": "fade out",
+        "tooltip": "Frames the text takes to fade out"
+      },
+      "color": {
+        "name": "color",
+        "tooltip": "Color of the text as a hex code, for example #FF0000. Empty is white"
+      },
+      "type.on_hit": {
+        "name": "on hit",
+        "tooltip": "Shows the text when the attack hits, once for every entity it hits. Otherwise it is shown once when the attack is used"
+      },
+      "type.typewriter": {
+        "name": "typewriter",
+        "tooltip": "The letters appear one after another"
+      },
+      "type.default_font": {"name": "default font", "tooltip": "Uses the font of the system, which can display more symbols and languages"}
+    }
+  },
+  "CAMERA": {
+    "abbr_name": "camera",
+    "full_name": "Camera Movement",
+    "tooltip": "Moves the camera",
+    "format": [
+      "(prob)% chance to move the camera [(type.on_hit){when it hits}(!type.on_hit){when attacking}]",
+      "Moves to [(parent==0){the enemy base}(parent==1){the player base}(parent==2){the attacker}(parent==3){the entity that got hit}], for (_dispTime(time))",
+      "[(type.lock){Player can't move the camera}]",
+      "[(type.go_back){The camera returns afterwards}]"
+    ],
+    "class": {
+      "prob": {
+        "name": "chance",
+        "tooltip": null
+      },
+      "parent": {
+        "name": "parent",
+        "tooltip": "Origin of the position, 0: enemy base, 1: player base, 2: the entity using the attack, 3: the entity that got hit (needs on hit)"
+      },
+      "x": {
+        "name": "x",
+        "tooltip": "Horizontal offset in distance units, positive is right"
+      },
+      "y": {
+        "name": "y",
+        "tooltip": "Vertical offset in distance units, positive is down"
+      },
+      "zoom": {
+        "name": "zoom",
+        "tooltip": "1 is zoomed out the most, 100 zoomed in the most, 0 keeps the current zoom"
+      },
+      "speed": {
+        "name": "zoom speed",
+        "tooltip": "1 to 100, percentage of the remaining way the camera travels each frame"
+      },
+      "time": {
+        "name": "time",
+        "tooltip": "How many frames the camera is controlled before it is released"
+      },
+      "type.on_hit": {
+        "name": "on hit",
+        "tooltip": "Moves the camera when the attack hits"
+      },
+      "type.lock": {
+        "name": "camera lock",
+        "tooltip": "The player can't move the camera during the movement"
+      },
+      "type.go_back": {
+        "name": "return",
+        "tooltip": "The camera returns to where it was before"
       }
     }
   }

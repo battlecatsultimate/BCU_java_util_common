@@ -1,12 +1,16 @@
 package common.battle.attack;
 
+import common.battle.CameraMove;
+import common.battle.InfoText;
 import common.battle.data.*;
 import common.battle.entity.EEnemy;
 import common.battle.entity.EUnit;
 import common.battle.entity.Entity;
 import common.util.BattleObj;
 import common.util.Data;
+import common.util.Data.Proc.CAMERA;
 import common.util.Data.Proc.SUMMON;
+import common.util.Data.Proc.TEXT;
 import common.util.stage.StageLimit;
 import common.util.unit.Level;
 
@@ -31,6 +35,9 @@ public abstract class AtkModelEntity extends AtkModelAb {
 
 		return new AtkModelUnit(e, treasure, level, pcoin, lv);
 	}
+
+	//texts of text abilities that can be on the screen at once
+	private static final int MAX_INFO_TEXT = 64;
 
 	protected final MaskEntity data;
 	public final Entity e;
@@ -115,19 +122,30 @@ public abstract class AtkModelEntity extends AtkModelAb {
 	 * get the attack, for display only
 	 */
 	public int getAtk() {
-		int ans = 0, temp = 0, c = 1;
 		int[][] raw = data.rawAtkData();
-		for (int i = 0; i < raw.length; i++)
-			if (raw[i][1] > 0) {
-				ans += temp / c;
-				temp = data.getAtkModel(i).getDire() > 0 ? atks[i] : 0;
-				c = 1;
-			} else {
-				temp += data.getAtkModel(i).getDire() > 0 ? atks[i] : 0;
-				c++;
-			}
-		ans += temp / c;
-		return ans;
+		int[] sets = data.getAtkSets();
+		int[] weights = data.getAtkSetWeights();
+		long sum = 0, total = 0;
+
+		for (int s = 0; s < sets.length; s++) {
+			int ans = 0, temp = 0, c = 1;
+
+			for (int i : data.getAtkIndexes(sets[s]))
+				if (raw[i][1] > 0) {
+					ans += temp / c;
+					temp = data.getAtkModel(i).hitsOpponents() ? atks[i] : 0;
+					c = 1;
+				} else {
+					temp += data.getAtkModel(i).hitsOpponents() ? atks[i] : 0;
+					c++;
+				}
+			ans += temp / c;
+
+			sum += (long) ans * weights[s];
+			total += weights[s];
+		}
+
+		return (int) (sum / Math.max(1, total));
 	}
 
 	/**
@@ -208,6 +226,53 @@ public abstract class AtkModelEntity extends AtkModelAb {
 				summon(proc, e, e, rst);
 			}
 		}
+
+		TEXT text = atk.getProc().TEXT;
+		if (text.exists() && text.type.on_hit)
+			showText(text, e);
+
+		CAMERA camera = atk.getProc().CAMERA;
+		if (camera.exists() && camera.type.on_hit)
+			moveCamera(camera, e);
+	}
+
+	/**
+	 * starts the camera movement of a camera ability
+	 * @param camera the ability
+	 * @param target the entity which got hit, null if the ability isn't triggered by a hit
+	 */
+	private void moveCamera(CAMERA camera, Entity target) {
+		Entity follow = null;
+
+		if (camera.parent == CameraMove.ATTACKER)
+			follow = this.e;
+		else if (camera.parent == CameraMove.TARGET)
+			follow = target == null ? this.e : target;
+
+		b.camera = new CameraMove(camera.parent, follow, camera.x, camera.y, camera.zoom, camera.speed, camera.time, camera.type.lock, camera.type.go_back);
+	}
+	/**
+	 * shows the text of a text ability
+	 * @param text the ability
+	 * @param target the entity which got hit, null if the ability isn't triggered by a hit
+	 */
+	private void showText(TEXT text, Entity target) {
+		if (text.text == null || text.text.isEmpty() || b.infoTexts.size() >= MAX_INFO_TEXT)
+			return;
+
+		Entity parent = null;
+
+		if (text.parent == 1)
+			parent = this.e;
+		else if (text.parent == 2)
+			parent = target == null ? this.e : target;
+
+		int size = text.size > 0 ? text.size : 100;
+		int time = text.time > 0 ? text.time : InfoText.DEF_TIME;
+
+		int color = InfoText.parseColor(text.color);
+
+		b.infoTexts.add(new InfoText(text.text, text.x, text.y, parent, size / 100f, time, text.fade_in, text.fade_out, text.type.typewriter, color < 0 ? InfoText.DEF_COLOR : color, text.type.default_font));
 	}
 
 	/**
@@ -241,6 +306,10 @@ public abstract class AtkModelEntity extends AtkModelAb {
 			}
 			if (getProc(ind).THEME.prob != 0 && getProc(ind).THEME.perform(b.r))
 				b.changeTheme(getProc(ind).THEME);
+			if (getProc(ind).TEXT.prob != 0 && !getProc(ind).TEXT.type.on_hit && getProc(ind).TEXT.perform(b.r))
+				showText(getProc(ind).TEXT, null);
+			if (getProc(ind).CAMERA.prob != 0 && !getProc(ind).CAMERA.type.on_hit && getProc(ind).CAMERA.perform(b.r))
+				moveCamera(getProc(ind).CAMERA, null);
 		}
 	}
 
@@ -275,6 +344,12 @@ public abstract class AtkModelEntity extends AtkModelAb {
 						proc.SUMMON.set(sprc);
 				} else
 					proc.get(s0).set(getProc(ind).get(s0));
+
+		if (getProc(ind).TEXT.prob != 0 && getProc(ind).TEXT.type.on_hit && getProc(ind).TEXT.perform(b.r))
+			proc.TEXT.set(getProc(ind).TEXT);
+
+		if (getProc(ind).CAMERA.prob != 0 && getProc(ind).CAMERA.type.on_hit && getProc(ind).CAMERA.perform(b.r))
+			proc.CAMERA.set(getProc(ind).CAMERA);
 
 		if (data instanceof CustomEntity)
 			for (int b : BCShareable) proc.getArr(b).set(getProc(ind).getArr(b));

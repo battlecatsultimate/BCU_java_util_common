@@ -13,7 +13,16 @@
         "ENTER": "enter",
         "ATK": "attack",
         "WALK": "walk",
-        "SOUL": "soul"
+        "SOUL": "soul",
+        "ATK_2": "attack 2",
+        "ATK_3": "attack 3",
+        "ATK_4": "attack 4",
+        "ATK_5": "attack 5",
+        "ATK_6": "attack 6",
+        "ATK_7": "attack 7",
+        "ATK_8": "attack 8",
+        "ATK_9": "attack 9",
+        "ATK_10": "attack 10"
     },
     "VolcEff": {
         "DURING": "on",

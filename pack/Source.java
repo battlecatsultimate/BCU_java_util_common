@@ -169,6 +169,17 @@ public abstract class Source {
 				"maanim_burrow_down.txt", "maanim_burrow_move.txt", "maanim_burrow_up.txt" };
 		public static final String[] MA_ESSENTIAL = { "maanim_walk.txt", "maanim_idle.txt", "maanim_attack.txt", "maanim_kb.txt" };
 		public static final String[] MA_SOUL = { "maanim_soul.txt" };
+
+		/**
+		 * get the file name of an additional attack animation
+		 * each additional attack animation should just be saved with with a -2, -3 and so on.
+		 * original (number 1) file name is unchanged since im lazy
+		 * @param num number of the attack animation, 2 means the first additional attack animation
+		 * @return File name of the attack animation
+		 */
+		public static String getExtraAtkName(int num) {
+			return "maanim_attack-" + num + ".txt";
+		}
 		public static final String SP = "sprite.png";
 		public static final String EDI = "icon_display.png";
 		public static final String UNI = "icon_deploy.png";
@@ -210,10 +221,18 @@ public abstract class Source {
 
 		@Override
 		public MaAnim[] getMA() {
-			MaAnim[] ans = new MaAnim[getBaseMA().length];
+			int extra = 0;
+
+			if (id.base.equals(BasePath.ANIM))
+				while (extra < AnimU.MAX_EXTRA_ATK && loader.loadFile(id.base, id, getExtraAtkName(extra + 2)) != null)
+					extra++;
+
+			MaAnim[] ans = new MaAnim[getBaseMA().length + extra];
 			boolean isOld = !id.pack.equals("_local") && UserProfile.isOlderPack(UserProfile.getUserPack(id.pack), "0.7.8.0");
 			for (int i = 0; i < getBaseMA().length; i++)
 				ans[i] = MaAnim.newIns(loader.loadFile(id.base, id, getBaseMA()[i]), isOld);
+			for (int i = 0; i < extra; i++)
+				ans[getBaseMA().length + i] = MaAnim.newIns(loader.loadFile(id.base, id, getExtraAtkName(i + 2)), isOld);
 			return ans;
 		}
 
@@ -352,9 +371,7 @@ public abstract class Source {
 				write("mamodel.txt", anim.mamodel::write);
 
 				if (id.base.equals(BasePath.ANIM)) {
-					for (int i = 0; i < SourceAnimLoader.MA_ENTITY.length; i++) {
-						write(SourceAnimLoader.MA_ENTITY[i], anim.anims[i]::write);
-					}
+					writeEntityAnims();
 				} else {
 					write(SourceAnimLoader.MA_SOUL[0], anim.anims[0]::write);
 				}
@@ -379,9 +396,7 @@ public abstract class Source {
 				write("imgcut.txt", anim.imgcut::write);
 				write("mamodel.txt", anim.mamodel::write);
 				if (id.base.equals(BasePath.ANIM)) {
-					for (int i = 0; i < SourceAnimLoader.MA_ENTITY.length; i++) {
-						write(SourceAnimLoader.MA_ENTITY[i], anim.anims[i]::write);
-					}
+					writeEntityAnims();
 				} else {
 					write(SourceAnimLoader.MA_SOUL[0], anim.anims[0]::write);
 				}
@@ -411,6 +426,29 @@ public abstract class Source {
 		public void saveSprite() {
 			CommonStatic.ctx.noticeErr(() -> write("sprite.png", anim.getNum()), ErrType.ERROR,
 					"Error during saving sprite sheet: " + id);
+		}
+
+		/**
+		 * writes all animations of an entity, including the additional attack animation.
+		 * Files of additional attack animations that don't exist anymore are deleted
+		 */
+		private void writeEntityAnims() throws IOException {
+			for (int i = 0; i < SourceAnimLoader.MA_ENTITY.length; i++) {
+				write(SourceAnimLoader.MA_ENTITY[i], anim.anims[i]::write);
+			}
+
+			int extra = Math.max(0, anim.anims.length - SourceAnimLoader.MA_ENTITY.length);
+
+			for (int i = 0; i < extra; i++) {
+				write(SourceAnimLoader.getExtraAtkName(i + 2), anim.anims[SourceAnimLoader.MA_ENTITY.length + i]::write);
+			}
+
+			for (int i = extra; i < AnimU.MAX_EXTRA_ATK; i++) {
+				File f = CommonStatic.ctx.getWorkspaceFile(id.getPath() + "/" + SourceAnimLoader.getExtraAtkName(i + 2));
+
+				if (f.exists() && !f.delete())
+					throw new IOException("Failed to delete " + f);
+			}
 		}
 
 		private void write(String type, Consumer<PrintStream> con) throws IOException {

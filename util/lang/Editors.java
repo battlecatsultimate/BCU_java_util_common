@@ -1,6 +1,8 @@
 package common.util.lang;
 
 import common.CommonStatic;
+import common.battle.CameraMove;
+import common.battle.InfoText;
 import common.pack.Identifier;
 import common.pack.UserProfile;
 import common.util.Data;
@@ -518,6 +520,58 @@ public class Editors {
 			}
 		}));
 
+		map().put("TEXT", new EditControl<>(Proc.TEXT.class, (t) -> {
+			t.prob = MathUtil.clip(t.prob, 0, 100);
+			if (t.prob == 0) {
+				t.text = "";
+				t.parent = 0;
+				t.x = 0;
+				t.y = 0;
+				t.size = 0;
+				t.time = 0;
+				t.fade_in = 0;
+				t.fade_out = 0;
+				t.type.on_hit = false;
+				t.type.typewriter = false;
+				t.type.default_font = false;
+			} else {
+				if (t.text == null)
+					t.text = "";
+				t.parent = MathUtil.clip(t.parent, 0, 2);
+				if (t.size <= 0)
+					t.size = 100;
+				if (t.time <= 0)
+					t.time = InfoText.DEF_TIME;
+				t.fade_in = Math.max(0, t.fade_in);
+				t.fade_out = Math.max(0, t.fade_out);
+				int color = InfoText.parseColor(t.color);
+				t.color = color < 0 ? "" : String.format("#%06X", color);
+			}
+		}));
+
+		map().put("CAMERA", new EditControl<>(Proc.CAMERA.class, (t) -> {
+			t.prob = MathUtil.clip(t.prob, 0, 100);
+			if (t.prob == 0) {
+				t.parent = 0;
+				t.x = 0;
+				t.y = 0;
+				t.zoom = 0;
+				t.speed = 0;
+				t.time = 0;
+				t.type.on_hit = false;
+				t.type.lock = false;
+				t.type.go_back = false;
+			} else {
+				t.parent = MathUtil.clip(t.parent, CameraMove.ENEMY_BASE, CameraMove.TARGET);
+				t.zoom = MathUtil.clip(t.zoom, 0, 100);
+				if (t.speed <= 0)
+					t.speed = CameraMove.DEF_SPEED;
+				t.speed = Math.min(100, t.speed);
+				if (t.time <= 0)
+					t.time = CameraMove.DEF_TIME;
+			}
+		}));
+
 		map().put("POISON", new EditControl<>(Proc.POISON.class, (t) -> {
 			t.prob = MathUtil.clip(t.prob, 0, 100);
 			if (t.prob == 0) {
@@ -528,10 +582,15 @@ public class Editors {
 				t.type.unstackable = false;
 				t.type.ignoreMetal = false;
 				t.type.modifAffected = false;
+				t.type.lvScale = false;
 			} else {
 				t.time = Math.max(1, t.time);
 				t.itv = Math.max(1, t.itv);
 				t.type.damage_type = MathUtil.clip(t.type.damage_type, 0, 3);
+
+				// only fixed damage can scale with the magnification or level
+				if (t.type.damage_type != 0)
+					t.type.lvScale = false;
 			}
 		}));
 
@@ -790,6 +849,7 @@ public class Editors {
 			if (t.prob == 0) {
 				t.mult = t.time = 0;
 				t.type = 0;
+				t.timing.current = false;
 			} else {
 				t.time = Math.max(1, t.time);
 				t.type = MathUtil.clip(t.type, 0, 2);

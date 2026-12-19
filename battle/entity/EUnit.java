@@ -53,10 +53,17 @@ public class EUnit extends Entity {
 	}
 
 	public final int lvl;
+
+	//Attack multiplier of the unit caused by its level
+	public final float lvMult;
 	public final int[] index;
 	public final int[] inc = new int[C_TOT];
 
 	protected final Level level;
+
+	public Level getLevel() {
+		return level;
+	}
 
 	public final boolean isSpirit;
 	public final boolean isOrbBoosted;
@@ -69,6 +76,7 @@ public class EUnit extends Entity {
 		currentLayer = spawnLayer = b.getValueBetween(layer0, layer1);
 		traits = de.getTraits();
 		lvl = level.getLv() + level.getPlusLv();
+		lvMult = d0;
 		this.isOrbBoosted = isEveryOther;
 		this.index = index;
 		this.level = level;
@@ -85,6 +93,8 @@ public class EUnit extends Entity {
 		this.index = null;
 
 		lvl = 1;
+		// this is for damage scaling for venom type 0. This sucks,but it works
+		lvMult = 1;
 		health = maxH = (int) (health * b.b.t().getCannonMagnification(BASE_WALL, BASE_WALL_MAGNIFICATION) / 100.0);
 		level = null;
 		isSpirit = false;

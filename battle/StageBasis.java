@@ -21,6 +21,7 @@ import common.util.unit.EneRand;
 import common.util.unit.Form;
 
 import java.util.*;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("ForLoopReplaceableByForEach")
@@ -48,6 +49,9 @@ public class StageBasis extends BattleObj {
 	public final List<EAnimCont> ebaseSmoke = new ArrayList<>();
 	public final List<EAnimCont> ubaseSmoke = new ArrayList<>();
 	public final Set<EneRand> rege = new HashSet<>();
+
+	//Custom hit sounds which already played in this frame
+	public final Set<String> sePlayed = new HashSet<>();
 	public final int[] conf;
 	public final CopRand r;
 	public final Recorder rx = new Recorder();
@@ -62,6 +66,18 @@ public class StageBasis extends BattleObj {
 	public final int[] shakeCoolDown = {0, 0};
 	public int activeGuard = -1;
 	public int maxCatSpawns = -1;
+
+	private static final String CAT_LIMIT_TEXT = "Can't deploy any more!";
+	// offset from the middle of the screen
+	private static final float CAT_LIMIT_TEXT_Y = -92f;
+	private static final int CAT_LIMIT_TEXT_TIME = 60, CAT_LIMIT_TEXT_FADE = 15;
+	//Texts displayed on the battle field, drawn by the platform
+	public final List<InfoText> infoTexts = new CopyOnWriteArrayList<>();
+	private InfoText catLimitText = null;
+	//latest camera movement, applied by the platform
+	public CameraMove camera = null;
+	//counts the updates, so the platform knows how far to move the camera
+	public int cameraTick = 0;
 
 	public float siz;
 	public int work_lv, money, maxMoney, cannon, maxCannon, upgradeCost, maxNum, pos, score;
@@ -258,6 +274,38 @@ public class StageBasis extends BattleObj {
 				ans.add(ent);
 		}
 		return ans;
+	}
+
+	//shows the "can't deploy" message, if it is already displayed it just starts again instead of stacking
+	private void showCatLimitText() {
+		if (catLimitText != null && !catLimitText.done()) {
+			catLimitText.reset();
+			return;
+		}
+
+		catLimitText = new InfoText(CAT_LIMIT_TEXT, 0, CAT_LIMIT_TEXT_Y, null, 0.8f, CAT_LIMIT_TEXT_TIME, 0, CAT_LIMIT_TEXT_FADE, false, InfoText.DEF_COLOR, false);
+		infoTexts.add(catLimitText);
+	}
+
+	/**
+	 * checks if the unit in the lineup slot can't be deployed because there is no space left in the cat limit.
+	 * a unit takes up willpower + 1 of the limit
+	 */
+	public boolean isCatLimitReached(int i, int j) {
+		EForm f = b.lu.efs[i][j];
+
+		if (f == null)
+			return false;
+
+		if (summonerSummoned[i][j] && !spiritSummoned[i][j] && f.du.getProc().SPIRIT.exists()) {
+			int summoners = (int) findEntitiesOf(i, j).stream().filter(e -> e.anim.dead < 0).count();
+			EForm spirit = b.lu.spirits[i][j];
+
+			if (summoners > 0 && spirit != null)
+				return entityCount(-1) >= maxNum - spirit.du.getWill() * summoners;
+		}
+
+		return entityCount(-1) >= maxNum - f.du.getWill();
 	}
 
 	public int entityCount(int d) {
@@ -539,6 +587,7 @@ public class StageBasis extends BattleObj {
 
 			if (entityCount(-1) >= maxNum - f.du.getWill() * summoners.size()) {
 				CommonStatic.setSE(SE_SPEND_FAIL);
+				showCatLimitText();
 				return false;
 			}
 
@@ -559,8 +608,10 @@ public class StageBasis extends BattleObj {
 		} else if (locks[i][j] || manual) {
 			int rar = b.lu.fs[i][j].unit.rarity;
 			if (entityCount(-1) >= maxNum - f.du.getWill()) {
-				if (manual)
+				if (manual) {
 					CommonStatic.setSE(SE_SPEND_FAIL);
+					showCatLimitText();
+				}
 
 				return false;
 			}
@@ -694,6 +745,15 @@ public class StageBasis extends BattleObj {
 	 * entities
 	 */
 	protected void update() {
+		sePlayed.clear();
+
+		infoTexts.forEach(InfoText::update);
+		infoTexts.removeIf(InfoText::done);
+
+		cameraTick++;
+		if (camera != null)
+			camera.update();
+
 		boolean active = isActive();
 		if (midH != -1 && bgEffect != null && !bgEffectInitialized) {
 			bgEffect.initialize(st.len, battleHeight, midH, bg);

@@ -30,6 +30,14 @@ public abstract class CustomEntity extends DataEntity {
 	public AtkDataModel[] atks;
 
 	public int tba, base, touch = TCH_N;
+
+	//Weights of the attack sets, sets which aren't in this array have a weight of 1
+	public int[] setWeights = null;
+	/**
+	 * If {@code true}, instead of random chance, the weight value is used to determine how many times
+	 * a set is used before it moves onto the next.
+	 */
+	public boolean setSequence = false;
 	public boolean common = true, kbBounce = true, bossBounce = true;
 
 	/**
@@ -41,18 +49,58 @@ public abstract class CustomEntity extends DataEntity {
 
 	@Override
 	public int allAtk() {
+		int[] sets = getAtkSets();
+		int[] weights = getAtkSetWeights();
+		long ans = 0, total = 0;
+
+		for (int i = 0; i < sets.length; i++) {
+			ans += (long) allAtk(sets[i]) * weights[i];
+			total += weights[i];
+		}
+
+		return (int) (ans / Math.max(1, total));
+	}
+
+	//Get the damage of one attack set
+	private int allAtk(int set) {
 		int ans = 0, temp = 0, c = 1;
-		for (AtkDataModel adm : atks)
+		for (int ind : getAtkIndexes(set)) {
+			AtkDataModel adm = atks[ind];
+
 			if (adm.pre > 0) {
 				ans += temp / c;
-				temp = adm.getDire() > 0 ? adm.atk : 0;
+				temp = adm.hitsOpponents() ? adm.atk : 0;
 				c = 1;
 			} else {
-				temp += adm.getDire() > 0 ? adm.atk : 0;
+				temp += adm.hitsOpponents() ? adm.atk : 0;
 				c++;
 			}
+		}
 		ans += temp / c;
 		return ans;
+	}
+
+	@Override
+	public int getAtkSetCount() {
+		int ans = 1;
+
+		for (AtkDataModel adm : atks)
+			ans = Math.max(ans, adm.set + 1);
+
+		return ans;
+	}
+
+	@Override
+	public int getAtkSetWeight(int set) {
+		if (setWeights == null || set < 0 || set >= setWeights.length)
+			return 1;
+
+		return Math.max(0, setWeights[set]);
+	}
+
+	@Override
+	public boolean isAtkSetSequence() {
+		return setSequence;
 	}
 
 	/**
@@ -123,17 +171,34 @@ public abstract class CustomEntity extends DataEntity {
 
 	@Override
 	public int getItv() {
-		int longPre = 0;
-		for (AtkDataModel adm : atks)
-			longPre += adm.pre;
-		return longPre + Math.max(getTBA() - 1, getPost());
+		int[] sets = getAtkSets();
+		int[] weights = getAtkSetWeights();
+		long ans = 0, total = 0;
+
+		for (int i = 0; i < sets.length; i++) {
+			int longPre = 0;
+			for (int ind : getAtkIndexes(sets[i]))
+				longPre += atks[ind].pre;
+
+			ans += (long) (longPre + Math.max(getTBA() - 1, getPost(sets[i]))) * weights[i];
+			total += weights[i];
+		}
+
+		return (int) (ans / Math.max(1, total));
 	}
 
 	@Override
 	public int getPost() {
-		int ans = getAnimLen();
-		for (AtkDataModel adm : atks)
-			ans -= adm.pre;
+		return getPost(getAtkSets()[0]);
+	}
+
+	/**
+	 * Get the time between the last hit and the end of the attack animation of an attack set
+	 */
+	public int getPost(int set) {
+		int ans = getAnimLen(set);
+		for (int ind : getAtkIndexes(set))
+			ans -= atks[ind].pre;
 		return ans;
 	}
 
@@ -323,6 +388,8 @@ public abstract class CustomEntity extends DataEntity {
 		common = ce.common;
 		kbBounce = ce.kbBounce;
 		bossBounce = ce.bossBounce;
+		setWeights = ce.setWeights == null ? null : ce.setWeights.clone();
+		setSequence = ce.setSequence;
 
 		rep = new AtkDataModel(this, ce.rep);
 		rev = ce.rev != null ? new AtkDataModel(this, ce.rev) : null;

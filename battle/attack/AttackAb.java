@@ -26,6 +26,19 @@ public abstract class AttackAb extends BattleObj {
 
 	public int touch = TCH_N, dire, canon = -2, waveType = 0, volcType = 0;
 
+	// the way these are added aren't ideal but it works
+	//dire that hits both allies and enemies
+	public static final int DIRE_ALL = 2;
+	//dire that makes the enemy hitself only, haha idiot
+	public static final int DIRE_SELF = 3;
+	//dire that hits nothing like dire 0, but always plays its sound, for convenience reasons
+	public static final int DIRE_DUMMY = 4;
+	/**
+	 * Special target mode of the attack. 0 means the targets are decided only by {@link #dire},
+	 * {@link #DIRE_ALL} and {@link #DIRE_SELF} are the special target modes
+	 */
+	public int hitMode = 0;
+
 	protected final Proc proc;
 	protected final List<AbEntity> capt = new ArrayList<>();
 	public float sta, end;
@@ -52,6 +65,7 @@ public abstract class AttackAb extends BattleObj {
 	protected AttackAb(Entity attacker, AttackAb a, float STA, float END, boolean isLongAtk) {
 		this.attacker = attacker;
 		dire = a.dire;
+		hitMode = a.hitMode;
 		origin = a.origin;
 		model = a.model;
 		rawAtk = a.rawAtk;
@@ -224,4 +238,42 @@ public abstract class AttackAb extends BattleObj {
 		}
 	}
 
+	/**
+	 * get the entities which are inside of the given range and can be hit by this attack, depending on its target mode
+	 * @param d0 Start of the range
+	 * @param d1 End of the range
+	 * @return Entities that can be hit
+	 */
+	protected List<AbEntity> getTargetsInRange(float d0, float d1) {
+		return getTargetsInRange(d0, d1, -1);
+	}
+	/**
+	 * Get the entities which are inside of the given range and can be hit by this attack, depending on its target mode
+	 * @param d0        Start of the range
+	 * @param d1        End of the range
+	 * @param blindSpot Size of the area in the middle of the range that can't be hit, negative value means there is no such area
+	 * @return Entities that can be hit
+	 */
+	protected List<AbEntity> getTargetsInRange(float d0, float d1, float blindSpot) {
+		if (hitMode == DIRE_SELF) {
+			List<AbEntity> ans = new ArrayList<>();
+
+			if (attacker != null)
+				ans.add(attacker);
+
+			return ans;
+		}
+
+		List<AbEntity> ans = blindSpot < 0 ? model.b.inRange(touch, -dire, d0, d1, excludeRightEdge) : model.b.inRange(touch, -dire, d0, d1, excludeRightEdge, blindSpot);
+
+		if (hitMode == DIRE_ALL) {
+			List<AbEntity> allies = blindSpot < 0 ? model.b.inRange(touch, dire, d0, d1, excludeRightEdge) : model.b.inRange(touch, dire, d0, d1, excludeRightEdge, blindSpot);
+
+			for (AbEntity ent : allies)
+				if (!ans.contains(ent))
+					ans.add(ent);
+		}
+
+		return ans;
+	}
 }

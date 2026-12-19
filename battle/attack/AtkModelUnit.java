@@ -14,6 +14,7 @@ import common.util.Data.Proc.SUMMON;
 import common.util.stage.StageLimit;
 import common.util.unit.AbEnemy;
 import common.util.unit.EForm;
+import common.util.unit.Form;
 import common.util.unit.Level;
 import common.util.unit.Unit;
 import org.jcodec.common.tools.MathUtil;
@@ -47,6 +48,8 @@ public class AtkModelUnit extends AtkModelEntity {
 
 	@Override
 	public void summon(SUMMON proc, Entity ent, Object acs, int resist) {
+		if (proc.max_summon > 0 && e.getSummonCount() >= proc.max_summon)
+			return;
 		if (resist < 100) {
 			if (proc.id == null || proc.id.cls == Unit.class) {
 				Unit u = Identifier.getOr(proc.id, Unit.class);
@@ -70,7 +73,15 @@ public class AtkModelUnit extends AtkModelEntity {
 					else if (proc.type.layer_type == CommonStatic.LayerType.RELATIVE)
 						layer += b.getValueBetween(proc.min_layer, proc.max_layer);
 
-					EForm ef = new EForm(u.forms[Math.max(proc.form - 1, 0)], proc.mult + ((EUnit) e).lvl);
+					Form summonForm = u.forms[Math.max(proc.form - 1, 0)];
+					Level summonerLevel = ((EUnit) e).getLevel();
+					EForm ef;
+
+					//the summoned unit inherits the talents of the summoner
+					if (summonerLevel != null && summonerLevel.getTalents().length > 0 && summonForm.du.getPCoin() != null)
+						ef = new EForm(summonForm, new Level(proc.mult + ((EUnit) e).lvl, 0, Level.inheritTalents(summonForm.du.getPCoin(), summonerLevel.getTalents())));
+					else
+						ef = new EForm(summonForm, proc.mult + ((EUnit) e).lvl);
 					EUnit eu = ef.invokeEntity(b, lvl, layer, layer);
 					if (conf.same_health)
 						eu.health = e.health;
@@ -82,6 +93,7 @@ public class AtkModelUnit extends AtkModelEntity {
 
 					eu.added(-1, (int) up);
 					b.tempe.add(new EntCont(eu, time));
+					e.addSummon(eu);
 					eu.setSummon(conf.anim_type, conf.bond_hp ? e : null);
 				}
 			} else {
@@ -125,6 +137,7 @@ public class AtkModelUnit extends AtkModelEntity {
 					ee.added(1, (int) ep);
 
 					b.tempe.add(new EntCont(ee, time));
+					e.addSummon(ee);
 
 					if (conf.same_health)
 						ee.health = e.health;

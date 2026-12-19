@@ -5,10 +5,12 @@ import common.io.json.JsonClass;
 import common.io.json.JsonClass.NoTag;
 import common.io.json.JsonClass.RType;
 import common.io.json.JsonField;
+import common.pack.Identifier;
 import common.pack.PackData;
 import common.pack.UserProfile;
 import common.system.BasedCopable;
 import common.util.Data;
+import common.util.stage.Music;
 
 @JsonClass(read = RType.FILL, noTag = NoTag.LOAD)
 public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataModel, CustomEntity> {
@@ -18,6 +20,11 @@ public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataM
 	public String str = "";
 	public int atk, pre = 1, ld0, ld1, targ = TCH_N, count = -1, dire = 1, alt = 0, move = 0;
 	public boolean range = true, specialTrait = false; //Special trait makes attacks that ignore traits consider traits, and attacks that don't do
+
+	//sound which is played when this attack hits something, {@code null} uses the default hit sound
+	public Identifier<Music> sound = null;
+	//Attack set this attack belongs to, each set uses its own attack animation
+	public int set = 0;
 
 	@JsonField
 	public Proc proc;
@@ -38,6 +45,8 @@ public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataM
 		range = adm.range;
 		specialTrait = adm.specialTrait;
 		dire = adm.dire;
+		sound = adm.sound == null ? null : adm.sound.clone();
+		set = adm.set;
 		count = adm.count;
 		targ = adm.targ;
 		alt = adm.alt;
@@ -60,6 +69,8 @@ public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataM
 		atk = dat[i][0];
 		range = am.isRange();
 		dire = am.getDire();
+		sound = am.getSound();
+		set = am.getSet();
 		count = am.loopCount();
 		targ = am.getTarget();
 		alt = am.getAltAbi();
@@ -89,6 +100,16 @@ public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataM
 	@Override
 	public int getDire() {
 		return dire;
+	}
+
+	@Override
+	public Identifier<Music> getSound() {
+		return sound;
+	}
+
+	@Override
+	public int getSet() {
+		return set;
 	}
 
 	@Override
