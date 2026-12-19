@@ -533,6 +533,7 @@ public class Editors {
 				t.fade_out = 0;
 				t.type.on_hit = false;
 				t.type.typewriter = false;
+				t.type.default_font = false;
 			} else {
 				if (t.text == null)
 					t.text = "";
@@ -848,6 +849,7 @@ public class Editors {
 			if (t.prob == 0) {
 				t.mult = t.time = 0;
 				t.type = 0;
+				t.timing.current = false;
 			} else {
 				t.time = Math.max(1, t.time);
 				t.type = MathUtil.clip(t.type, 0, 2);

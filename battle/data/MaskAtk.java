@@ -34,10 +34,10 @@ public interface MaskAtk extends BattleStatic {
 	}
 	/**
 	 * Whether this attack damages opponents, so it should be counted in the total damage. <br>
-	 * dire 0 isn't an attack, -1 assists allies and 3 only hits the attacker itself
+	 * dire 0 isn't an attack, -1 assists allies, 2 hits both allies and enemies, 3 only hits the attacker itself and 4 is a dummy which only plays a sound
 	 */
 	default boolean hitsOpponents() {
-		return getDire() > 0 && getDire() != 3;
+		return getDire() > 0 && getDire() < 3;
 	}
 
 	int getLongPoint();

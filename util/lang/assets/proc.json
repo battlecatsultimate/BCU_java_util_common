@@ -1542,6 +1542,7 @@
             " target's TBA ",
             "[(type!=2){by}(type==2){to}] [(type==2){(mult)}(type!=2){(_abs(mult))}][(type==1){%}]",
             " for (_dispTime(time))",
+            "[(timing.current){, including the current wait}]",
             "(_right)"
         ],
         "class": {
@@ -1560,7 +1561,8 @@
             "type": {
                 "name": "type",
                 "tooltip": "0 for adding TBA by a value, 1 for increasing the TBA by a percentage, 2 for setting TBA to a value"
-            }
+            },
+            "timing.current": {"name": "affect current TBA", "tooltip": "Also affects the current TBA"}
         }
     },
     "IMULETH": {
@@ -1709,7 +1711,8 @@
             "type.typewriter": {
                 "name": "typewriter",
                 "tooltip": "The letters appear one after another"
-            }
+            },
+            "type.default_font": {"name": "default font", "tooltip": "Uses the default system font, which can display more symbols and languages"}
         }
     },
     "CAMERA": {

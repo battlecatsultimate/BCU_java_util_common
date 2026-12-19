@@ -420,6 +420,8 @@ public class Data {
 				public boolean on_hit;
 				@Order(1)
 				public boolean typewriter;
+				@Order(2)
+				public boolean default_font;
 
 			}
 
@@ -866,6 +868,14 @@ public class Data {
 
 		@JsonClass(noTag = NoTag.LOAD)
 		public static class LETHARGY extends ProcItem {
+
+			@JsonClass(noTag = NoTag.LOAD)
+			public static class TIMING extends IntType {
+				//also changes the wait between attacks which is already running
+				@Order(0)
+				public boolean current;
+			}
+
 			@Order(0)
 			public int prob;
 			@Order(1)
@@ -874,6 +884,8 @@ public class Data {
 			public int mult;
 			@Order(3)
 			public int type;
+			@Order(4)
+			public TIMING timing = new TIMING();
 		}
 
 		@JsonClass(noTag = NoTag.LOAD)

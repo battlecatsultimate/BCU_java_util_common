@@ -830,7 +830,7 @@ public abstract class Entity extends AbEntity {
 						preTime = pres[preID];
 					} else {
 						attacksLeft--;
-						e.waitTime = Math.max(e.applyLethargy(e.data.getTBA()), 0);
+						e.waitTime = e.waitTBA = Math.max(e.applyLethargy(e.data.getTBA()), 0);
 					}
 				}
 			}
@@ -1512,6 +1512,10 @@ public abstract class Entity extends AbEntity {
 	 * wait FSM time (TBA)
 	 */
 	private int waitTime;
+	/**
+	 * full length of the current wait between attacks, -1 if waitTime isn't caused by an attack
+	 */
+	private int waitTBA = -1;
 
 	/**
 	 * remaining burrow distance
@@ -1991,6 +1995,19 @@ public abstract class Entity extends AbEntity {
 		return tba;
 	}
 
+	/**
+	 * applies lethargy to a running TBA
+	 */
+	private void updateWaitTime() {
+		if (waitTime <= 0 || waitTBA < 0)
+			return;
+
+		int total = Math.max(applyLethargy(data.getTBA()), 0);
+
+		waitTime = Math.max(waitTime + total - waitTBA, 0);
+		waitTBA = total;
+	}
+
 	public boolean processProcs(AttackAb atk) {
 		// process proc part
 		if (!(traitCompatible(atk.trait, atk.attacker, false) || (receive(-1) && atk.SPtr) || (receive(1) && !atk.SPtr)))
@@ -2244,6 +2261,8 @@ public abstract class Entity extends AbEntity {
 				status[P_LETHARGY][0] = val * (100 - res) / 100;
 				status[P_LETHARGY][1] = atkProc.LETHARGY.mult;
 				status[P_LETHARGY][2] = atkProc.LETHARGY.type;
+				if (atkProc.LETHARGY.timing.current)
+					updateWaitTime();
 
 				anim.getEff(P_LETHARGY); // This is the thing where it does the thing
 			} else
@@ -2890,5 +2909,6 @@ public abstract class Entity extends AbEntity {
 
 	public void setWaitTime(int t) {
 		waitTime = t;
+		waitTBA = -1;
 	}
 }

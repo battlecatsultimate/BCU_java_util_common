@@ -6,10 +6,12 @@ import common.battle.entity.AbEntity;
 import common.battle.entity.EAnimCont;
 import common.battle.entity.Entity;
 import common.battle.entity.Sniper;
+import common.pack.Identifier;
 import common.util.Data;
 import common.util.Data.Proc.MOVEWAVE;
 import common.util.Data.Proc.VOLC;
 import common.util.pack.EffAnim;
+import common.util.stage.Music;
 import common.util.unit.Trait;
 
 import java.util.ArrayList;
@@ -42,7 +44,7 @@ public class AttackSimple extends AttackAb {
 		if (mask.getDire() == DIRE_ALL || mask.getDire() == DIRE_SELF)
 			hitMode = mask.getDire();
 		else
-			dire *= mask.getDire();
+			dire *= mask.getDire() == DIRE_DUMMY ? 0 : mask.getDire();
 	}
 
 	public AttackSimple(Entity attacker, AtkModelAb ent, int ATK, List<Trait> tr, int eab, Proc proc, float p0, float p1, MaskAtk mask, int layer, boolean isLongAtk, int ind) {
@@ -124,9 +126,22 @@ public class AttackSimple extends AttackAb {
 		return !capt.isEmpty();
 	}
 
+	// dire 4 still plays sound
+	private void playSound() {
+		Identifier<Music> sound = matk.getSound();
+
+		if (sound == null)
+			CommonStatic.setSE(model.b.r.irDouble() < 0.5 ? Data.SE_HIT_0 : Data.SE_HIT_1);
+		else if (model.b.sePlayed.add(sound.pack + ":" + sound.id))
+			CommonStatic.setSE(sound);
+	}
+
 	@Override
 	public void excuse() {
 		process();
+
+		if (matk != null && matk.getDire() == DIRE_DUMMY)
+			playSound();
 
 		//At this point, attacker must not be null if attack is sent from entity
 		//Thus we keep real "raw" attack, and change value such as weaken/strengthen here

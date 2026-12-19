@@ -1466,6 +1466,7 @@
             " TBA цели ",
             "[(type!=2){на}(type==2){до}] [(type==2){(mult)}(type!=2){(_abs(mult))}][(type==1){%}]",
             " на (_dispTime(time))",
+            "[(timing.current){, including the current wait}]",
             "(_right)"
         ],
         "class": {
@@ -1484,7 +1485,8 @@
             "type": {
                 "name": "тип",
                 "tooltip": "0 — добавить фиксированное значение к TBA, 1 — изменить TBA в процентах, 2 — установить TBA в конкретное значение"
-            }
+            },
+            "timing.current": {"name": "affect current wait", "tooltip": "Also changes the time between attacks which the target is already waiting"}
         }
     },
     "IMULETH": {
@@ -1635,7 +1637,8 @@
             "type.typewriter": {
                 "name": "typewriter",
                 "tooltip": "The letters appear one after another"
-            }
+            },
+            "type.default_font": {"name": "default font", "tooltip": "Uses the font of the system, which can display more symbols and languages"}
         }
     },
     "CAMERA": {

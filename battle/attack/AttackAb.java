@@ -26,10 +26,13 @@ public abstract class AttackAb extends BattleObj {
 
 	public int touch = TCH_N, dire, canon = -2, waveType = 0, volcType = 0;
 
+	// the way these are added aren't ideal but it works
 	//dire that hits both allies and enemies
 	public static final int DIRE_ALL = 2;
 	//dire that makes the enemy hitself only, haha idiot
 	public static final int DIRE_SELF = 3;
+	//dire that hits nothing like dire 0, but always plays its sound, for convenience reasons
+	public static final int DIRE_DUMMY = 4;
 	/**
 	 * Special target mode of the attack. 0 means the targets are decided only by {@link #dire},
 	 * {@link #DIRE_ALL} and {@link #DIRE_SELF} are the special target modes

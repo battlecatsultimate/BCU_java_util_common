@@ -272,7 +272,7 @@ public abstract class AtkModelEntity extends AtkModelAb {
 
 		int color = InfoText.parseColor(text.color);
 
-		b.infoTexts.add(new InfoText(text.text, text.x, text.y, parent, size / 100f, time, text.fade_in, text.fade_out, text.type.typewriter, color < 0 ? InfoText.DEF_COLOR : color));
+		b.infoTexts.add(new InfoText(text.text, text.x, text.y, parent, size / 100f, time, text.fade_in, text.fade_out, text.type.typewriter, color < 0 ? InfoText.DEF_COLOR : color, text.type.default_font));
 	}
 
 	/**

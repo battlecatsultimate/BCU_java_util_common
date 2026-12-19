@@ -26,13 +26,15 @@ public class InfoText extends BattleObj {
 	public final boolean typewriter;
 	//fill color of the letters as 0xRRGGBB
 	public final int color;
+	//draw with the font of the system instead of the stage name font, which has few characters
+	public final boolean defaultFont;
 	private int age = 0;
 
 	public InfoText(String text) {
-		this(text, 0, 0, null, 1f, DEF_TIME, 0, 0, false, DEF_COLOR);
+		this(text, 0, 0, null, 1f, DEF_TIME, 0, 0, false, DEF_COLOR, false);
 	}
 
-	public InfoText(String text, float x, float y, Entity parent, float size, int time, int fadeIn, int fadeOut, boolean typewriter, int color) {
+	public InfoText(String text, float x, float y, Entity parent, float size, int time, int fadeIn, int fadeOut, boolean typewriter, int color, boolean defaultFont) {
 		this.text = text == null ? "" : text;
 		this.x = x;
 		this.y = y;
@@ -43,6 +45,7 @@ public class InfoText extends BattleObj {
 		this.fadeOut = Math.max(0, fadeOut);
 		this.typewriter = typewriter;
 		this.color = color;
+		this.defaultFont = defaultFont;
 	}
 
 	/**

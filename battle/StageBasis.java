@@ -283,7 +283,7 @@ public class StageBasis extends BattleObj {
 			return;
 		}
 
-		catLimitText = new InfoText(CAT_LIMIT_TEXT, 0, CAT_LIMIT_TEXT_Y, null, 1f, CAT_LIMIT_TEXT_TIME, 0, CAT_LIMIT_TEXT_FADE, false, InfoText.DEF_COLOR);
+		catLimitText = new InfoText(CAT_LIMIT_TEXT, 0, CAT_LIMIT_TEXT_Y, null, 0.8f, CAT_LIMIT_TEXT_TIME, 0, CAT_LIMIT_TEXT_FADE, false, InfoText.DEF_COLOR, false);
 		infoTexts.add(catLimitText);
 	}
 
