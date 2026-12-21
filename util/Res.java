@@ -226,6 +226,7 @@ public class Res extends ImgCore {
 		aux.icon[1][P_IMUCURSE] = new VImg(parts[116]);
 		aux.icon[1][P_WEAK] = new VImg(parts[195]);
 		aux.icon[1][P_STRONG] = new VImg(parts[196]);
+		aux.icon[1][P_INTERFERENCE] = new VImg(parts[418]);
 		aux.icon[1][P_STOP] = new VImg(parts[197]);
 		aux.icon[1][P_SLOW] = new VImg(parts[198]);
 		aux.icon[1][P_LETHAL] = new VImg(parts[199]);

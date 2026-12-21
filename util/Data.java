@@ -604,6 +604,22 @@ public class Data {
 			public int mult;
 		}
 
+		/**
+		 * once health (0) drops to threshold, increase chance (2) or duration (3) of an ability (1)
+		 * 1 is the proc id of the effect, -1 for all supported effects or -2 for the effects the official ability improves.
+		 */
+		@JsonClass(noTag = NoTag.LOAD)
+		public static class INTERFERENCE extends ProcItem {
+			@Order(0)
+			public int health;
+			@Order(1)
+			public int target;
+			@Order(2)
+			public int chance;
+			@Order(3)
+			public int time;
+		}
+
 		@JsonClass(noTag = NoTag.LOAD)
 		public static class SPEEDUP extends ProcItem {
 			@Order(0)
@@ -1075,6 +1091,8 @@ public class Data {
 		public final TEXT TEXT = new TEXT();
 		@Order(68)
 		public final CAMERA CAMERA = new CAMERA();
+		@Order(69)
+		public final INTERFERENCE INTERFERENCE = new INTERFERENCE();
 
 		// Talent orbs, shouldn't be given @Order unless allowed as editable fields
 		public final MINIVOLC MINIDEATHSURGE = new MINIVOLC(); // TODO: implement this as a normal ability?
@@ -1469,7 +1487,8 @@ public class Data {
 	public static final int P_CDDEC = 66; // Decreases cooldown
 	public static final int P_TEXT = 67; // Shows a text on the screen
 	public static final int P_CAMERA = 68; // Moves the camera
-	public static final byte PROC_TOT = 69;
+	public static final int P_INTERFERENCE = 69; // Improves chance and duration of disruptive effects
+	public static final byte PROC_TOT = 70;
 	public static final byte PROC_WIDTH = 6;
 
 	public static final int SCORE_WEAK = 0;
@@ -1552,8 +1571,58 @@ public class Data {
 			true, //imu delay
 			true, //cooldown decrease
 			false, //text
-			false //camera
+			false, //camera
+			true //interference
 	};
+
+	/**
+	 * converts the effect id used by the interference ability of the official data to the proc it improves
+	 * @param id the id in the official data, -1 for all effects of the official ability
+	 * @return the proc id, -2 for all effects of the official ability, or -3 if the effect isn't known
+	 */
+	public static int interferenceTarget(int id) {
+		switch (id) {
+			case -1:
+				/**
+				 * -1 in unit.cvs means all abilities. We map this to -2 in BCU
+				 * -1 in BCU means all supported abilities (custom abilities included), while -2 is all vanilla abilities
+				 */
+				return -2;
+			case 0:
+				return P_WEAK;
+			case 2:
+				return P_STOP;
+			case 3:
+				return P_SLOW;
+			case 12:
+				return P_KB;
+			case 31:
+				return P_WARP;
+			case 60:
+				return P_CURSE;
+			case 83:
+				return P_DELAY;
+			default:
+				return -3;
+		}
+	}
+
+	//procs which the interference ability can improve
+	public static final int[] INTERFERENCE_TARGETS = {
+			P_KB, P_STOP, P_SLOW, P_CRIT, P_WAVE, P_MINIWAVE, P_VOLC, P_WEAK, P_BREAK, P_SHIELDBREAK, P_WARP, P_CURSE, P_SEAL, P_TIME,
+			P_SNIPER, P_BOSS, P_POISON, P_SATK, P_POIATK, P_ARMOR, P_SPEED, P_MINIVOLC, P_BLAST, P_LETHARGY, P_DELAY
+	};
+
+	//Procs improved by the official interference ability when it affects all effects
+	public static final int[] INTERFERENCE_OFFICIAL = { P_WEAK, P_STOP, P_SLOW, P_KB, P_WARP, P_CURSE, P_DELAY };
+
+	public static boolean isInterferenceTarget(int id) {
+		for (int target : INTERFERENCE_TARGETS)
+			if (target == id)
+				return true;
+
+		return false;
+	}
 
 	/**
 	 * Procs in here are shareable on any hit for BC entities, but not shareable for custom entities
@@ -1575,7 +1644,7 @@ public class Data {
 	public static final byte WT_MIVC = 16;
 	public static final byte WT_BLST = 32;
 	public static final byte WT_SOUL = 64; // for death surge check
-	public static final byte PC_P = 0, PC_AB = 1, PC_BASE = 2, PC_IMU = 3, PC_TRAIT = 4;
+	public static final byte PC_P = 0, PC_AB = 1, PC_BASE = 2, PC_IMU = 3, PC_TRAIT = 4, PC_COMBO = 5;
 	public static final byte PC2_HP = 0;
 	public static final byte PC2_ATK = 1;
 	public static final byte PC2_SPEED = 2;
@@ -1667,6 +1736,7 @@ public class Data {
 			{ 2, PC2_ATKP, 1, -1 }, // 70: inc ATK+
 			{ 2, PC2_HPP, 1, -1 }, // 71: inc HP+
 			{ 0, P_CDDEC, 1, -1 }, // 72: cd decrease
+			{ PC_COMBO, 0, 0, -1 }, // 73: unlocks cat combo
 	};
 
 	// foot icon index used in battle
@@ -1789,7 +1859,8 @@ public class Data {
 	public static final byte A_E_GREEN_GUARD = 66;
 	public static final byte A_LETHARGY = 67;
 	public static final byte A_LETHARGY_UP = 68;
-	public static final byte A_TOT = 69;
+	public static final byte A_INTERFERENCE = 69;
+	public static final byte A_TOT = 70;
 	public static final byte[] A_POIS = { A_POI0, A_POI1, A_POI2, A_POI3, A_POI4, A_POI5, A_POI6, A_POI7 };
 
 	// atk type index used in filter page

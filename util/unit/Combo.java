@@ -102,6 +102,11 @@ public class Combo extends Data implements IndexContainer.Indexable<IndexContain
     @JsonField
     public String name;
 
+    //Official data only. If set, this combo is active only while talent of this unit is unlocked
+    public Unit talentUnit;
+
+    public int talentIndex = -1;
+
     @JsonClass.JCConstructor
     public Combo() {
         id = null;

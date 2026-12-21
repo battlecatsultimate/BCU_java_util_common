@@ -307,6 +307,8 @@ public class EffAnim<T extends Enum<T> & EffAnim.EffType<T>> extends AnimD<EffAn
 		public EffAnim<DefEff> A_IMUATKCD;
 		@Order(85)
 		public EffAnim<DefEff> A_FEVER;
+		@Order(86)
+		public EffAnim<DefEff> A_INTERFERENCE;
 
 		public EffAnim<?>[] values() {
 			Field[] fld = FieldOrder.getDeclaredFields(EffAnimStore.class);
@@ -468,6 +470,7 @@ public class EffAnim<T extends Enum<T> & EffAnim.EffType<T>> extends AnimD<EffAn
 		effas.A_EFF_INV = new EffAnim<>(stfs[0] + ski + "effect_invalid", vfs[0], icfs[0], DefEff.values());
 		effas.A_EFF_DEF = new EffAnim<>(stfs[0] + ski + "effectdef", vfs[0], icfs[0], DefEff.values());
 		effas.A_Z_STRONG = new EffAnim<>(stfs[1] + ski + "zombie_strong", vfs[1], icfs[1], DefEff.values());
+		effas.A_INTERFERENCE = new EffAnim<>(stfs[0] + "interference_up/" + ski + "interference_up", vfs[0], icfs[0], DefEff.values());
 		effas.A_B = new EffAnim<>(stfs[2] + ski + "barrier_e", vfs[2], icfs[2], BarrierEff.values());
 		effas.A_B.rev = true;
 		effas.A_E_B = new EffAnim<>(stfs[2] + ski + "barrier_e", vfs[2], icfs[2], BarrierEff.values());

@@ -1767,5 +1767,32 @@
                 "tooltip": "The camera returns to where it was before"
             }
         }
+    },
+    "INTERFERENCE": {
+        "abbr_name": "interference",
+        "full_name": "Interference Up",
+        "tooltip": "Increases the chance and duration of its procs once its health drops below a threshold",
+        "format": [
+            "After health drops below (health)%, increases the chance of [(target==-1){all of its effects}(target==-2){its weaken, freeze, slow, knockback, warp, curse and delay}(target==0){knockback}(target==1){freeze}(target==2){slow}(target==3){critical hit}(target==4){wave}(target==5){mini-wave}(target==7){surge}(target==8){weaken}(target==9){barrier breaker}(target==10){shield piercer}(target==11){warp}(target==12){curse}(target==13){seal}(target==15){stop time}(target==16){sniper knockback}(target==18){boss shockwave}(target==19){venom}(target==20){strong hit}(target==21){toxic}(target==22){armor break}(target==23){haste}(target==55){mini surge}(target==60){blast attack}(target==62){lethargy}(target==64){delay}] by (chance)%",
+            "[(time>0){ and the duration by (_dispTime(time))}]"
+        ],
+        "class": {
+            "health": {
+                "name": "health",
+                "tooltip": "Percentage of health which activates the ability"
+            },
+            "target": {
+                "name": "effect",
+                "tooltip": "-1: all effects, -2: weaken, freeze, slow, knockback, warp, curse and delay (all effects of the official ability), or the proc of the effect: 0: knockback, 1: freeze, 2: slow, 3: critical hit, 4: wave, 5: mini-wave, 7: surge, 8: weaken, 9: barrier breaker, 10: shield piercer, 11: warp, 12: curse, 13: seal, 15: stop time, 16: sniper knockback, 18: boss shockwave, 19: venom, 20: strong hit, 21: toxic, 22: armor break, 23: haste, 55: mini surge, 60: blast attack, 62: lethargy, 64: delay"
+            },
+            "chance": {
+                "name": "chance",
+                "tooltip": "Added to the chance of the effect. Chance can't go above 100%"
+            },
+            "time": {
+                "name": "time",
+                "tooltip": "Frames added to the duration of the effect. Effects which only have a chance ignore it"
+            }
+        }
     }
 }

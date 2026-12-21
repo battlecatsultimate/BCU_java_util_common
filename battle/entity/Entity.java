@@ -285,6 +285,8 @@ public abstract class Entity extends AbEntity {
 			} else if (t == P_STRONG) {
 				int id = dire == -1 ? A_UP : A_E_UP;
 				effs[id] = (dire == -1 ? effas().A_UP : effas().A_E_UP).getEAnim(DefEff.DEF);
+			} else if (t == P_INTERFERENCE) {
+				effs[A_INTERFERENCE] = effas().A_INTERFERENCE.getEAnim(DefEff.DEF);
 			} else if (t == P_LETHAL) {
 				int id = dire == -1 ? A_SHIELD : A_E_SHIELD;
 				EffAnim<DefEff> ea = dire == -1 ? effas().A_SHIELD : effas().A_E_SHIELD;
@@ -511,6 +513,9 @@ public abstract class Entity extends AbEntity {
 				byte id = A_LETHARGY;
 				effs[id] = null;
 			}
+
+			if (status[P_INTERFERENCE][0] == 0)
+				effs[A_INTERFERENCE] = null;
 
 			byte healId = e.dire == -1 ? A_HEAL : A_E_HEAL;
 
@@ -1270,6 +1275,7 @@ public abstract class Entity extends AbEntity {
 				status[P_CURSE] = new int[PROC_WIDTH];
 				status[P_SEAL] = new int[PROC_WIDTH];
 				status[P_STRONG] = new int[PROC_WIDTH];
+				status[P_INTERFERENCE] = new int[PROC_WIDTH];
 				status[P_LETHAL] = new int[PROC_WIDTH];
 				status[P_POISON] = new int[PROC_WIDTH];
 				return true;
@@ -2377,6 +2383,12 @@ public abstract class Entity extends AbEntity {
 		if ((touchable() & TCH_CORPSE) == 0 && status[P_STRONG][0] == 0 && strongThreshold > 0 && health * 100 <= maxH * strongThreshold) {
 			status[P_STRONG][0] = getProc().STRONG.mult;
 			anim.getEff(P_STRONG);
+		}
+		// interference, improves chance and duration of procs
+		int interferenceThreshold = getProc().INTERFERENCE.health;
+		if ((touchable() & TCH_CORPSE) == 0 && status[P_INTERFERENCE][0] == 0 && interferenceThreshold > 0 && health * 100 <= maxH * interferenceThreshold) {
+			status[P_INTERFERENCE][0] = 1;
+			anim.getEff(P_INTERFERENCE);
 		}
 		// berserker increase damage
 		int requiredKills = getProc().BERSERK.killCount;

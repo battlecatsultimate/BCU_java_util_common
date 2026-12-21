@@ -137,6 +137,22 @@ public class CustomUnit extends CustomEntity implements MaskUnit, Cloneable {
 				}
 				pcoin.info.add(j);
 			}
+			/**
+			 * talents which unlock an official cat combo have no meaning for custom units
+			 * this code handles cat combo talents when copied to a custom unit and just skips them
+			*/
+			for (int i = pcoin.info.size() - 1; i >= 0; i--) {
+				if (Data.PC_CORRES[pcoin.info.get(i)[0]][0] != Data.PC_COMBO)
+					continue;
+
+				int[] max = new int[pcoin.max.length - 1];
+
+				System.arraycopy(pcoin.max, 0, max, 0, i);
+				System.arraycopy(pcoin.max, i + 1, max, i, max.length - i);
+
+				pcoin.max = max;
+				pcoin.info.remove(i);
+			}
 		}
 	}
 

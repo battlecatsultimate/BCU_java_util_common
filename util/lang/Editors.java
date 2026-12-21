@@ -373,6 +373,21 @@ public class Editors {
 				t.mult = 0;
 		}));
 
+		map().put("INTERFERENCE", new EditControl<>(Proc.INTERFERENCE.class, (t) -> {
+			t.health = MathUtil.clip(t.health, 0, 99);
+			t.chance = MathUtil.clip(t.chance, 0, 100);
+			t.time = Math.max(t.time, 0);
+
+			if (t.target != -1 && t.target != -2 && !Data.isInterferenceTarget(t.target))
+				t.target = -1;
+
+			if (t.health == 0) {
+				t.target = -1;
+				t.chance = 0;
+				t.time = 0;
+			}
+		}));
+
 		map().put("SPEEDUP", new EditControl<>(Proc.SPEEDUP.class, (t) -> {
 			t.health = MathUtil.clip(t.health, 0, 99);
 			if (t.health == 0)

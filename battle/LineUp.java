@@ -214,8 +214,10 @@ public class LineUp extends Data {
 			map.put(u.id, l);
 		}
 
-		if (!sub)
+		if (!sub) {
 			renewEForm();
+			renewCombo();
+		}
 
 		updating &= sub;
 	}
@@ -239,8 +241,10 @@ public class LineUp extends Data {
 			map.put(u.id, l);
 		}
 
-		if (!sub)
+		if (!sub) {
 			renewEForm();
+			renewCombo();
+		}
 
 		updating &= sub;
 	}
@@ -284,6 +288,21 @@ public class LineUp extends Data {
 		return fs[i / 5][i % 5];
 	}
 
+	// checks rather or not a combo is unlocked. Since combos can be locked behind a talent
+	private boolean isUnlocked(Combo c) {
+		if (c.talentUnit == null)
+			return true;
+
+		Level lv = map.get(c.talentUnit.id);
+
+		if (lv == null)
+			lv = c.talentUnit.getPrefLvs();
+
+		int[] talents = lv.getTalents();
+
+		return c.talentIndex >= 0 && c.talentIndex < talents.length && talents[c.talentIndex] > 0;
+	}
+
 	/**
 	 * check combo information
 	 */
@@ -295,6 +314,9 @@ public class LineUp extends Data {
 				continue;
 
 			for (Combo c : p.combos) {
+				if (!isUnlocked(c))
+					continue;
+
 				boolean b = true;
 				for (int i = 0; i < c.forms.length; i++) {
 					Form fu = c.forms[i];

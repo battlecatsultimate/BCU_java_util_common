@@ -10,6 +10,7 @@ import common.pack.UserProfile;
 import common.system.files.VFile;
 import common.util.Data;
 import common.util.Data.Proc.ProcItem;
+import common.util.unit.Combo;
 import common.util.unit.Trait;
 import common.util.unit.Unit;
 import org.jcodec.common.tools.MathUtil;
@@ -40,6 +41,8 @@ public class PCoin extends Data {
 				if (u != null) {
 					for (int i = 2; i < u.forms.length; i++)
 						new PCoin(data, u.forms[i].du);
+
+					linkComboTalents(u, data);
 				}
 				for (int i = 0; i < 8; i++)
 					PCOIN_MAX = Math.max(PCOIN_MAX, data[2 + i * 14]);
@@ -58,6 +61,46 @@ public class PCoin extends Data {
 	public int[] max;
 	@JsonField(generic = int[].class)
 	public final ArrayList<int[]> info = new ArrayList<>();
+
+	/**
+	 * talents of the official data that unlock a cat combo, the combo index is the first value of the talent.
+	 * remember which talent unlocks which combo, so the lineup can keep the combo inactive until then
+	 */
+	private static void linkComboTalents(Unit u, int[] data) {
+		int index = 0;
+
+		for (int i = 0; i < 11; i++) {
+			int pos = 2 + i * 14;
+
+			if (pos + 2 >= data.length)
+				break;
+
+			int ability = data[pos];
+
+			if (ability == 0)
+				continue;
+
+			if (ability > 0 && ability < PC_CORRES.length && PC_CORRES[ability][0] == PC_COMBO) {
+				Combo combo = null;
+
+				// combos are stored in the order of shown combos, so the CSV row index can't be used as list index
+				for (Combo c : UserProfile.getBCData().combos) {
+					if (c.id.id == data[pos + 2]) {
+						combo = c;
+
+						break;
+					}
+				}
+
+				if (combo != null) {
+					combo.talentUnit = u;
+					combo.talentIndex = index;
+				}
+			}
+
+			index++;
+		}
+	}
 
 	public PCoin(CustomEntity ce) {
 		du = (CustomUnit)ce;

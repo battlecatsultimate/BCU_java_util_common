@@ -221,6 +221,17 @@ public class DataUnit extends DefaultData implements MaskUnit, Cloneable {
 				proc.CDDEC.mult = ints[118];
 				proc.CDDEC.count = 2;
 			}
+			// TODO we currently only parse this for units. Parse for enemies whenever they get the ability officially
+			if (ints.length >= 123 && ints[119] > 0) {
+				int target = interferenceTarget(ints[120]);
+
+				if (target != -3) {
+					proc.INTERFERENCE.health = ints[119];
+					proc.INTERFERENCE.target = target;
+					proc.INTERFERENCE.chance = ints[121];
+					proc.INTERFERENCE.time = ints[122];
+				}
+			}
 		} catch (IndexOutOfBoundsException ignored) {
 		}
 

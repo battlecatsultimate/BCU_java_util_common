@@ -295,13 +295,15 @@ public abstract class AtkModelEntity extends AtkModelAb {
 		if (data.getAtkModel(ind).getAltAbi() != 0)
 			e.altAbi(data.getAtkModel(ind).getAltAbi());
 		if (abis[ind] == 1) {
-			if (getProc(ind).TIME.prob != 0 && getProc(ind).TIME.perform(b.r)) {
-				if (getProc(ind).TIME.intensity > 0) {
-					b.temp_s_stop = Math.max(b.temp_s_stop, getProc(ind).TIME.time);
-					b.temp_inten = getProc(ind).TIME.intensity;
+			Proc src = interfere(getProc(ind));
+
+			if (src.TIME.prob != 0 && src.TIME.perform(b.r)) {
+				if (src.TIME.intensity > 0) {
+					b.temp_s_stop = Math.max(b.temp_s_stop, src.TIME.time);
+					b.temp_inten = src.TIME.intensity;
 				} else {
-					b.sn_temp_stop = Math.max(b.sn_temp_stop, getProc(ind).TIME.time);
-					b.temp_n_inten = (float)Math.abs(getProc(ind).TIME.intensity) / b.sn_temp_stop;
+					b.sn_temp_stop = Math.max(b.sn_temp_stop, src.TIME.time);
+					b.temp_n_inten = (float)Math.abs(src.TIME.intensity) / b.sn_temp_stop;
 				}
 			}
 			if (getProc(ind).THEME.prob != 0 && getProc(ind).THEME.perform(b.r))
@@ -326,6 +328,136 @@ public abstract class AtkModelEntity extends AtkModelAb {
 		return data.getAtkModel(ind).getProc();
 	}
 
+	/**
+	 * improves the chance and duration of procs of an attack with the "interference" ability of the entity
+	 * @return the proc after the improvement, which is a copy of something that gets improved
+	 */
+	private Proc interfere(Proc base) {
+		Proc.INTERFERENCE inf = e.getProc().INTERFERENCE;
+
+		if (base == null || e.status[P_INTERFERENCE][0] == 0 || !inf.exists() || (inf.chance == 0 && inf.time == 0))
+			return base;
+
+		Proc ans = base.clone();
+
+		if (inf.target == -1)
+			for (int id : INTERFERENCE_TARGETS)
+				improve(ans, id, inf.chance, inf.time);
+		else if (inf.target == -2)
+			for (int id : INTERFERENCE_OFFICIAL)
+				improve(ans, id, inf.chance, inf.time);
+		else
+			improve(ans, inf.target, inf.chance, inf.time);
+
+		return ans;
+	}
+
+	//adds chance and duration if the effect has one. to a proc of the copy of an attack (includes custom abilities)
+	private static void improve(Proc p, int id, int chance, int time) {
+		switch (id) {
+			case P_KB:
+				if (p.KB.prob > 0 && time != 0)
+					p.KB.time = (p.KB.time > 0 ? p.KB.time : KB_TIME[INT_KB]) + time;
+
+				p.KB.prob = addChance(p.KB.prob, chance);
+				break;
+			case P_STOP:
+				p.STOP.time = addTime(p.STOP.prob, p.STOP.time, time);
+				p.STOP.prob = addChance(p.STOP.prob, chance);
+				break;
+			case P_SLOW:
+				p.SLOW.time = addTime(p.SLOW.prob, p.SLOW.time, time);
+				p.SLOW.prob = addChance(p.SLOW.prob, chance);
+				break;
+			case P_WEAK:
+				p.WEAK.time = addTime(p.WEAK.prob, p.WEAK.time, time);
+				p.WEAK.prob = addChance(p.WEAK.prob, chance);
+				break;
+			case P_WARP:
+				p.WARP.time = addTime(p.WARP.prob, p.WARP.time, time);
+				p.WARP.prob = addChance(p.WARP.prob, chance);
+				break;
+			case P_CURSE:
+				p.CURSE.time = addTime(p.CURSE.prob, p.CURSE.time, time);
+				p.CURSE.prob = addChance(p.CURSE.prob, chance);
+				break;
+			case P_SEAL:
+				p.SEAL.time = addTime(p.SEAL.prob, p.SEAL.time, time);
+				p.SEAL.prob = addChance(p.SEAL.prob, chance);
+				break;
+			case P_POISON:
+				p.POISON.time = addTime(p.POISON.prob, p.POISON.time, time);
+				p.POISON.prob = addChance(p.POISON.prob, chance);
+				break;
+			case P_ARMOR:
+				p.ARMOR.time = addTime(p.ARMOR.prob, p.ARMOR.time, time);
+				p.ARMOR.prob = addChance(p.ARMOR.prob, chance);
+				break;
+			case P_SPEED:
+				p.SPEED.time = addTime(p.SPEED.prob, p.SPEED.time, time);
+				p.SPEED.prob = addChance(p.SPEED.prob, chance);
+				break;
+			case P_LETHARGY:
+				p.LETHARGY.time = addTime(p.LETHARGY.prob, p.LETHARGY.time, time);
+				p.LETHARGY.prob = addChance(p.LETHARGY.prob, chance);
+				break;
+			// effects below only have a chance which can be improved
+			case P_CRIT:
+				p.CRIT.prob = addChance(p.CRIT.prob, chance);
+				break;
+			case P_WAVE:
+				p.WAVE.prob = addChance(p.WAVE.prob, chance);
+				break;
+			case P_MINIWAVE:
+				p.MINIWAVE.prob = addChance(p.MINIWAVE.prob, chance);
+				break;
+			case P_VOLC:
+				p.VOLC.prob = addChance(p.VOLC.prob, chance);
+				break;
+			case P_MINIVOLC:
+				p.MINIVOLC.prob = addChance(p.MINIVOLC.prob, chance);
+				break;
+			case P_BLAST:
+				p.BLAST.prob = addChance(p.BLAST.prob, chance);
+				break;
+			case P_BREAK:
+				p.BREAK.prob = addChance(p.BREAK.prob, chance);
+				break;
+			case P_SHIELDBREAK:
+				p.SHIELDBREAK.prob = addChance(p.SHIELDBREAK.prob, chance);
+				break;
+			case P_SATK:
+				p.SATK.prob = addChance(p.SATK.prob, chance);
+				break;
+			case P_POIATK:
+				p.POIATK.prob = addChance(p.POIATK.prob, chance);
+				break;
+			case P_SNIPER:
+				p.SNIPER.prob = addChance(p.SNIPER.prob, chance);
+				break;
+			case P_BOSS:
+				p.BOSS.prob = addChance(p.BOSS.prob, chance);
+				break;
+			case P_TIME:
+				p.TIME.prob = addChance(p.TIME.prob, chance);
+				break;
+			case P_DELAY:
+				p.DELAY.prob = addChance(p.DELAY.prob, chance);
+				break;
+			default:
+				break;
+		}
+	}
+
+	//procs which the attack doesn't have, so a chance of 0
+	private static int addChance(int prob, int add) {
+		return prob > 0 ? Math.min(100, prob + add) : prob;
+	}
+
+	private static int addTime(int prob, int time, int add) {
+		return prob > 0 && time > 0 ? time + add : time;
+	}
+
 	protected void setProc(int ind, Proc proc) {
 		String[] par = {
 				"CRIT", "WAVE", "KB", "WARP", "STOP", "SLOW", "WEAK", "POISON", "MOVEWAVE", "CURSE", "SNIPER",
@@ -333,17 +465,19 @@ public abstract class AtkModelEntity extends AtkModelAb {
 				"MINIVOLC", "METALKILL", "BLAST", "DELAY"
 		};
 
+		Proc src = interfere(getProc(ind));
+
 		for (String s0 : par)
-			if (getProc(ind).get(s0).perform(b.r))
+			if (src.get(s0).perform(b.r))
 				if (s0.equals("SUMMON")) {
-					SUMMON sprc = getProc(ind).SUMMON;
+					SUMMON sprc = src.SUMMON;
 					SUMMON.TYPE conf = sprc.type;
 					if (!conf.on_hit && !conf.on_kill)
 						summon(sprc, e, acs[ind],0);
 					else
 						proc.SUMMON.set(sprc);
 				} else
-					proc.get(s0).set(getProc(ind).get(s0));
+					proc.get(s0).set(src.get(s0));
 
 		if (getProc(ind).TEXT.prob != 0 && getProc(ind).TEXT.type.on_hit && getProc(ind).TEXT.perform(b.r))
 			proc.TEXT.set(getProc(ind).TEXT);
