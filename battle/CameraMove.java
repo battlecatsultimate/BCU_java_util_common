@@ -8,7 +8,7 @@ public class CameraMove extends BattleObj {
 
 	public static final int DEF_TIME = 150, DEF_SPEED = 10;
 	//origin of the target position
-	public static final int ENEMY_BASE = 0, UNIT_BASE = 1, ATTACKER = 2, TARGET = 3;
+	public static final int NO_PARENT = -1, ENEMY_BASE = 0, UNIT_BASE = 1, ATTACKER = 2, TARGET = 3;
 
 	public final int parent;
 	//entity to follow, null if the origin is a base

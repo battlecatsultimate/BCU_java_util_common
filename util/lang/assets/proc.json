@@ -1732,7 +1732,7 @@
             },
             "parent": {
                 "name": "parent",
-                "tooltip": "Origin of the position, 0: enemy base, 1: player base, 2: the entity using the attack, 3: the entity that got hit (needs on hit)"
+                "tooltip": "Origin of the position, -1: no parent, 0: enemy base, 1: player base, 2: the entity using the attack, 3: the entity that got hit (needs on hit)"
             },
             "x": {
                 "name": "x",

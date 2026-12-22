@@ -577,7 +577,7 @@ public class Editors {
 				t.type.lock = false;
 				t.type.go_back = false;
 			} else {
-				t.parent = MathUtil.clip(t.parent, CameraMove.ENEMY_BASE, CameraMove.TARGET);
+				t.parent = MathUtil.clip(t.parent, CameraMove.NO_PARENT, CameraMove.TARGET);
 				t.zoom = MathUtil.clip(t.zoom, 0, 100);
 				if (t.speed <= 0)
 					t.speed = CameraMove.DEF_SPEED;
