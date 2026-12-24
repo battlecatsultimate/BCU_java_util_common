@@ -185,6 +185,10 @@ public abstract class Entity extends AbEntity {
 						i == A_DMGCAP || i == A_E_DMGCAP)
 					continue;
 
+				// i dont know why, but BCU drew certain effects twice. this is a bandaid fix.
+				if (eftp != 0 && i == eftp)
+					continue;
+
 				if (((i == A_SLOW || i == A_E_SLOW) && status[P_STOP][0] != 0) || ((i == A_UP || i == A_E_UP) && status[P_WEAK][0] != 0) || ((i == A_CURSE || i == A_E_CURSE) && status[P_SEAL][0] != 0))
 					continue;
 
@@ -2235,7 +2239,8 @@ public abstract class Entity extends AbEntity {
 				b = (speed > atkProc.SPEED.speed && res > 0) || (speed < atkProc.SPEED.speed && res < 0);
 			else
 				b = res < 0;
-			if (Proc.checkSmartImu(atkProc.SPEED.speed, getProc().IMUSPEED.smartImu, b))
+			// checkSmartImu returns true if smartImu is 0, but then buffs and debuffs are both affected, so res has to stay
+			if (getProc().IMUSPEED.smartImu != 0 && Proc.checkSmartImu(atkProc.SPEED.speed, getProc().IMUSPEED.smartImu, b))
 				res = 0;
 
 			if (res < 100) {
@@ -2259,7 +2264,8 @@ public abstract class Entity extends AbEntity {
 				isBuff = (tba > atkProc.LETHARGY.mult && res > 0) || (tba < atkProc.LETHARGY.mult && res < 0);
 			else
 				isBuff = res < 0;
-			if (Proc.checkSmartImu(atkProc.LETHARGY.mult, getProc().IMULETH.smartImu, !isBuff))
+			// checkSmartImu returns true if smartImu is 0, but then buffs and debuffs are both affected, so res has to stay
+			if (getProc().IMULETH.smartImu != 0 && Proc.checkSmartImu(atkProc.LETHARGY.mult, getProc().IMULETH.smartImu, !isBuff))
 				res = 0;
 
 			if (res < 100) {
