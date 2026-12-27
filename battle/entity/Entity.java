@@ -1282,6 +1282,9 @@ public abstract class Entity extends AbEntity {
 				status[P_INTERFERENCE] = new int[PROC_WIDTH];
 				status[P_LETHAL] = new int[PROC_WIDTH];
 				status[P_POISON] = new int[PROC_WIDTH];
+				status[P_ARMOR] = new int[PROC_WIDTH];
+				status[P_SPEED] = new int[PROC_WIDTH];
+				status[P_LETHARGY] = new int[PROC_WIDTH];
 				return true;
 			}
 			return false;
