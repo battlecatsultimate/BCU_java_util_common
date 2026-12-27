@@ -618,6 +618,11 @@ public class Data {
 			public int chance;
 			@Order(3)
 			public int time;
+
+			@Override
+			public boolean exists() {
+				return health > 0;
+			}
 		}
 
 		@JsonClass(noTag = NoTag.LOAD)
