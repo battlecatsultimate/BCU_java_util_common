@@ -41,10 +41,12 @@ public class AttackSimple extends AttackAb {
 		if((eab & AB_CKILL) > 0)
 			touch |= TCH_CORPSE;
 
-		if (mask.getDire() == DIRE_ALL || mask.getDire() == DIRE_SELF)
-			hitMode = mask.getDire();
-		else
-			dire *= mask.getDire() == DIRE_DUMMY ? 0 : mask.getDire();
+		hitMode = mask.getHit() & (MaskAtk.HIT_ENEMY | MaskAtk.HIT_ALLY | MaskAtk.HIT_SELF);
+
+		if (hitMode == 0)
+			dire = 0;
+		else if ((hitMode & MaskAtk.HIT_ENEMY) == 0 && (hitMode & MaskAtk.HIT_ALLY) != 0)
+			dire = -dire;
 	}
 
 	public AttackSimple(Entity attacker, AtkModelAb ent, int ATK, List<Trait> tr, int eab, Proc proc, float p0, float p1, MaskAtk mask, int layer, boolean isLongAtk, int ind) {
@@ -56,7 +58,7 @@ public class AttackSimple extends AttackAb {
 	public void capture() {
 		float pos = model.getPos();
 		List<AbEntity> le = getTargetsInRange(sta, end);
-		if(attacker != null && isLongAtk && !le.contains(model.b.getBase(attacker.dire))) {
+		if(attacker != null && isLongAtk && (hitMode & MaskAtk.HIT_ENEMY) != 0 && !le.contains(model.b.getBase(attacker.dire))) {
 			if(attacker.dire == -1 && dire == -1 && sta <= model.b.getBase(attacker.dire).pos)
 				le.add(model.b.getBase(attacker.dire));
 			else if (attacker.dire == 1 && dire == 1 && sta >= model.b.getBase(attacker.dire).pos)
@@ -126,7 +128,7 @@ public class AttackSimple extends AttackAb {
 		return !capt.isEmpty();
 	}
 
-	// dire 4 still plays sound
+	// used by attacks without targets
 	private void playSound() {
 		Identifier<Music> sound = matk.getSound();
 
@@ -140,7 +142,7 @@ public class AttackSimple extends AttackAb {
 	public void excuse() {
 		process();
 
-		if (matk != null && matk.getDire() == DIRE_DUMMY)
+		if (matk != null && matk.getHit() == MaskAtk.HIT_SOUND && !isSilent())
 			playSound();
 
 		//At this point, attacker must not be null if attack is sent from entity

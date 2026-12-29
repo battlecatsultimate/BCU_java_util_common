@@ -276,7 +276,8 @@ public abstract class Entity extends AbEntity {
 				effs[id] = (dire == -1 ? effas().A_CURSE : effas().A_E_CURSE).getEAnim(DefEff.DEF);
 			} else if (t == P_POISON) {
 				int mask = status[P_POISON][0];
-				EffAnim<?>[] arr = { effas().A_POI0, e.dire == -1 ? effas().A_POI1 : effas().A_POI1_E, effas().A_POI2, effas().A_POI3, effas().A_POI4,
+				EffAnim<?>[] arr = { effas().A_POI0, e.dire == -1 ? effas().A_POI1 : effas().A_POI1_E,
+						effas().A_BLEED, effas().A_CORRODE, effas().A_POI4,
 						effas().A_POI5, effas().A_POI6, effas().A_POI7 };
 				for (int i = 0; i < A_POIS.length; i++)
 					if ((mask & (1 << i)) > 0) {
@@ -289,6 +290,8 @@ public abstract class Entity extends AbEntity {
 			} else if (t == P_STRONG) {
 				int id = dire == -1 ? A_UP : A_E_UP;
 				effs[id] = (dire == -1 ? effas().A_UP : effas().A_E_UP).getEAnim(DefEff.DEF);
+			} else if (t == P_PAINT) {
+				effs[A_PAINT] = effas().A_PAINT.getEAnim(DefEff.DEF);
 			} else if (t == P_INTERFERENCE) {
 				effs[A_INTERFERENCE] = effas().A_INTERFERENCE.getEAnim(DefEff.DEF);
 			} else if (t == P_LETHAL) {
@@ -520,6 +523,9 @@ public abstract class Entity extends AbEntity {
 
 			if (status[P_INTERFERENCE][0] == 0)
 				effs[A_INTERFERENCE] = null;
+
+			if (status[P_PAINT][0] == 0)
+				effs[A_PAINT] = null;
 
 			byte healId = e.dire == -1 ? A_HEAL : A_E_HEAL;
 
@@ -1079,7 +1085,7 @@ public abstract class Entity extends AbEntity {
 					ws.time--;
 					ws.prob--;// used as counter for itv
 					if (e.health > 0 && ws.prob <= 0) {
-						if (!ws.type.ignoreMetal && (e instanceof EEnemy && e.data.getTraits().contains(UserProfile.getBCData().traits.get(TRAIT_METAL)) || (e instanceof EUnit && (e.getAbi() & AB_METALIC) != 0))) {
+						if (!ws.type.ignoreMetal && (e instanceof EEnemy && e.traits.contains(UserProfile.getBCData().traits.get(TRAIT_METAL)) || (e instanceof EUnit && (e.getAbi() & AB_METALIC) != 0))) {
 							e.damage += 1;
 							checkZKill(ws);
 						} else {
@@ -1285,6 +1291,8 @@ public abstract class Entity extends AbEntity {
 				status[P_ARMOR] = new int[PROC_WIDTH];
 				status[P_SPEED] = new int[PROC_WIDTH];
 				status[P_LETHARGY] = new int[PROC_WIDTH];
+				status[P_PAINT] = new int[PROC_WIDTH];
+				e.traits = e.data.getTraits();
 				return true;
 			}
 			return false;
@@ -1498,6 +1506,11 @@ public abstract class Entity extends AbEntity {
 	public List<Trait> traits;
 
 	/**
+	 * traits while painted, only valid while the paint status lasts
+	 */
+	private List<Trait> paintedTraits;
+
+	/**
 	 * attack model
 	 */
 	protected final AtkModelEntity aam;
@@ -1601,6 +1614,11 @@ public abstract class Entity extends AbEntity {
 	 * cooldown timer for regeneration ability
 	 */
 	private int regentimer;
+
+	/**
+	 * frames passed since the last aura attack
+	 */
+	private int auraTime;
 
 	public final Proc proc;
 
@@ -1813,7 +1831,7 @@ public abstract class Entity extends AbEntity {
 		boolean metalKillerActivate = atk.getProc().METALKILL.mult > 0;
 
 		if (dire == 1) {
-			metalKillerActivate &= data.getTraits().contains(UserProfile.getBCData().traits.get(TRAIT_METAL));
+			metalKillerActivate &= paintedOrOwnTraits().contains(UserProfile.getBCData().traits.get(TRAIT_METAL));
 		} else if (dire == -1) {
 			metalKillerActivate &= (data.getAbi() & AB_METALIC) != 0;
 		}
@@ -1843,8 +1861,10 @@ public abstract class Entity extends AbEntity {
 		if (!barrierContinue)
 			return false;
 
+		boolean silent = atk.isSilent();
+
 		//75.0 is guessed value compared from BC
-		if (atk.getProc().CRIT.mult > 0) {
+		if (!silent && atk.getProc().CRIT.mult > 0) {
 			basis.lea.add(new EAnimCont(pos, currentLayer, effas().A_CRIT.getEAnim(DefEff.DEF), -75f));
 			basis.leaSort = true;
 
@@ -1852,14 +1872,14 @@ public abstract class Entity extends AbEntity {
 		}
 
 		//75.0 is guessed value compared from BC
-		if (atk.getProc().SATK.mult > 0) {
+		if (!silent && atk.getProc().SATK.mult > 0) {
 			basis.lea.add(new EAnimCont(pos, currentLayer, effas().A_SATK.getEAnim(DefEff.DEF), -75f));
 			basis.leaSort = true;
 
 			CommonStatic.setSE(SE_SATK);
 		}
 
-		if (metalKillerActivate) {
+		if (!silent && metalKillerActivate) {
 			basis.lea.add(new EAnimCont(pos, currentLayer, (dire == 1 ? effas().A_E_METAL_KILLER : effas().A_METAL_KILLER).getEAnim(DefEff.DEF), -75f));
 			basis.leaSort = true;
 		}
@@ -1883,7 +1903,9 @@ public abstract class Entity extends AbEntity {
 
 		Identifier<Music> hitSound = atk.matk == null ? null : atk.matk.getSound();
 
-		if (hitSound != null) {
+		if (silent || atk.isMuted()) {
+			// no hit sound
+		} else if (hitSound != null) {
 			if ((!isBase || basis.activeGuard != 1) && basis.sePlayed.add(hitSound.pack + ":" + hitSound.id))
 				CommonStatic.setSE(hitSound);
 		} else if (!isBase)
@@ -1900,14 +1922,16 @@ public abstract class Entity extends AbEntity {
 		if (atk.atk < 0)
 			anim.getEff(HEAL);
 
-		//75.0 is guessed value compared from BC
-		if (atk.isLongAtk || atk instanceof AttackVolcano)
-			anim.smoke = effas().A_WHITE_SMOKE.getEAnim(DefEff.DEF);
-		else
-			anim.smoke = effas().A_ATK_SMOKE.getEAnim(DefEff.DEF);
+		if (!silent) {
+			//75.0 is guessed value compared from BC
+			if (atk.isLongAtk || atk instanceof AttackVolcano)
+				anim.smoke = effas().A_WHITE_SMOKE.getEAnim(DefEff.DEF);
+			else
+				anim.smoke = effas().A_ATK_SMOKE.getEAnim(DefEff.DEF);
 
-		anim.smokeLayer = (int) (currentLayer + 3 - basis.r.nextFloat() * -6);
-		anim.smokeX = (int) (pos + 25 - basis.r.nextFloat() * -50);
+			anim.smokeLayer = (int) (currentLayer + 3 - basis.r.nextFloat() * -6);
+			anim.smokeX = (int) (pos + 25 - basis.r.nextFloat() * -50);
+		}
 
 		bondTree.damaged(atk, dmg, proc);
 
@@ -2023,8 +2047,11 @@ public abstract class Entity extends AbEntity {
 
 	public boolean processProcs(AttackAb atk) {
 		// process proc part
-		if (!(traitCompatible(atk.trait, atk.attacker, false) || (receive(-1) && atk.SPtr) || (receive(1) && !atk.SPtr)))
+		if (!(traitCompatible(atk.trait, atk.attacker, false) || (receive(-1) && atk.SPtr) || (receive(1) && !atk.SPtr))) {
+			if (!atk.getProc().PAINT.type.consider)
+				paint(atk);
 			return false;
+		}
 
 		boolean cannonResist = atk.canon > 0 && getProc().IMUCANNON.exists() && (atk.canon & getProc().IMUCANNON.type) > 0;
 		int dire = data instanceof MaskEnemy ? 1 : -1;
@@ -2283,7 +2310,38 @@ public abstract class Entity extends AbEntity {
 			} else
 				anim.getEff(INV);
 		}
+		// apply this last idiot
+		paint(atk);
 		return true;
+	}
+
+	//traits of the entity including paint, ignoring curse and seal
+	protected List<Trait> paintedOrOwnTraits() {
+		return status[P_PAINT][0] > 0 ? paintedTraits : data.getTraits();
+	}
+
+	//temporarily changes the traits of an enemy, or the target traits of a unit
+	private void paint(AttackAb atk) {
+		Proc.PAINT paint = atk.getProc().PAINT;
+
+		if (!paint.exists() || paint.time <= 0)
+			return;
+
+		List<Trait> painted = paint.type.overwrite ? new ArrayList<>() : new ArrayList<>(data.getTraits());
+
+		for (Identifier<Trait> id : paint.traits) {
+			Trait trait = Identifier.get(id);
+
+			if (trait != null && !painted.contains(trait))
+				painted.add(trait);
+		}
+
+		paintedTraits = painted;
+		status[P_PAINT][0] = paint.time;
+		// cursed and sealed units stay without target traits
+		if (this instanceof EEnemy || (status[P_CURSE][0] == 0 && status[P_SEAL][0] == 0))
+			traits = painted;
+		anim.getEff(P_PAINT);
 	}
 
 	public abstract float getResistValue(AttackAb atk, String procName, int procResist);
@@ -2608,6 +2666,28 @@ public abstract class Entity extends AbEntity {
 		}
 
 		zx.updateRevive();
+		updateAura();
+	}
+
+	//aura attack, pre atk is attack interval
+	private void updateAura() {
+		AtkDataModel aura = data.getAura();
+
+		// kbTime below 0 means dead or burrowing
+		if (aura == null || health <= 0 || kbTime < 0 || status[P_STOP][0] != 0 || status[P_REVIVE][1] != 0)
+			return;
+
+		if (anim.anim.type == UType.ENTER || (kbTime > 0 && kb.kbType == INT_WARP))
+			return;
+
+		// bases are updated during time stop as well
+		if (isBase && basis.s_stop > 0 && (getAbi() & AB_TIMEI) == 0)
+			return;
+
+		if (++auraTime >= Math.max(1, aura.pre)) {
+			auraTime = 0;
+			basis.getAttack(aam.getAttack(data.getAtkCount() + 7));
+		}
 	}
 
 	@Override
@@ -2873,6 +2953,8 @@ public abstract class Entity extends AbEntity {
 			status[P_SPEED][0]--;
 		if (status[P_LETHARGY][0] > 0)
 			status[P_LETHARGY][0]--;
+		if (status[P_PAINT][0] > 0 && --status[P_PAINT][0] == 0)
+			traits = data.getTraits();
 		if (status[P_BSTHUNT][0] > 0)
 			status[P_BSTHUNT][0]--;
 		else if (status[P_BSTHUNT][1] > 0) {

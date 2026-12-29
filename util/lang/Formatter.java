@@ -44,6 +44,8 @@ public class Formatter {
 
 		public DecimalFormat df = new DecimalFormat("#.##");
 
+		public static Function<Trait, String> traitName = t -> t.name;
+
 		public Context(boolean ene, boolean sec, double[] magnif, CommonStatic.Lang.Locale loc) {
 			isEnemy = ene;
 			useSecond = sec;
@@ -99,6 +101,19 @@ public class Formatter {
 				return toSecond(time) + "s <" + toSecond(fruitTime) + "s>";
 
 			return time + "f <" + fruitTime + "f>";
+		}
+
+		public String traits(ArrayList<Identifier<Trait>> ids) {
+			StringBuilder ans = new StringBuilder();
+
+			for (Identifier<Trait> id : ids) {
+				Trait trait = Identifier.get(id);
+
+				if (trait != null)
+					ans.append(ans.length() == 0 ? "" : ", ").append(traitName.apply(trait));
+			}
+
+			return ans.length() == 0 ? "no" : ans.toString();
 		}
 
 		public String entity(Identifier<?> id) {

@@ -323,6 +323,7 @@ public class Res extends ImgCore {
 		aux.icon[1][P_REVIVE] = new VImg("./org/page/icons/Revive.png");
 		aux.icon[1][P_TEXT] = new VImg("./org/page/icons/textdisplay.png");
 		aux.icon[1][P_CAMERA] = new VImg("./org/page/icons/cameramove.png");
+		aux.icon[1][P_PAINT] = new VImg("./org/page/icons/paint.png");
 		aux.icon[1][P_CRITI] = new VImg("./org/page/icons/CritX.png");
 		aux.icon[3][TRAIT_WITCH] = new VImg("./org/page/icons/Witch.png");
 		aux.icon[3][TRAIT_EVA] = new VImg("./org/page/icons/Eva.png");

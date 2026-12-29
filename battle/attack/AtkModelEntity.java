@@ -74,10 +74,10 @@ public abstract class AtkModelEntity extends AtkModelAb {
 		e = ent;
 		data = e.data;
 		int[][] raw = data.rawAtkData();
-		atks = new int[raw.length + 5];
-		abis = new int[raw.length + 5];
-		act = new int[raw.length + 5];
-		acs = new BattleObj[raw.length + 5];
+		atks = new int[raw.length + CustomEntity.SPECIAL_ATTACK_COUNT];
+		abis = new int[raw.length + CustomEntity.SPECIAL_ATTACK_COUNT];
+		act = new int[raw.length + CustomEntity.SPECIAL_ATTACK_COUNT];
+		acs = new BattleObj[raw.length + CustomEntity.SPECIAL_ATTACK_COUNT];
 		for (int i = 0; i < raw.length; i++) {
 			atks[i] = (int) (Math.round(raw[i][0] * d1) * d0);
 			double com = StageLimit.isComboBanned(e.basis.est.lim, Data.C_ATK) ? 1.0 : (1 + ent.basis.b.getInc(Data.C_ATK, ((MaskUnit) data).getPack().unit) * 0.01);
@@ -91,6 +91,19 @@ public abstract class AtkModelEntity extends AtkModelAb {
 			acs[i] = new BattleObj();
 		}
 		setExtraAtks(raw, d0);
+
+		AtkDataModel aura = data.getAura();
+		if (aura != null) {
+			int ind = raw.length + 7;
+			atks[ind] = (int) (Math.round(aura.atk * d1) * d0);
+			double com = StageLimit.isComboBanned(e.basis.est.lim, Data.C_ATK) ? 1.0 : (1 + ent.basis.b.getInc(Data.C_ATK, ((MaskUnit) data).getPack().unit) * 0.01);
+
+			if (pc != null && lv != null && lv.getTalents().length == pc.max.length)
+				atks[ind] = (int) Math.round((int) (pc.getAtkMultiplication(lv.getTalents()) * atks[ind]) * com);
+			else
+				atks[ind] = (int) Math.round(atks[ind] * com);
+		}
+
 		sealed = new Proc[data.getAtkCount()];
 		for (int i = 0; i < sealed.length; i++) {
 			sealed[i] = Proc.blank();
@@ -444,6 +457,10 @@ public abstract class AtkModelEntity extends AtkModelAb {
 			case P_DELAY:
 				p.DELAY.prob = addChance(p.DELAY.prob, chance);
 				break;
+			case P_PAINT:
+				p.PAINT.time = addTime(p.PAINT.prob, p.PAINT.time, time);
+				p.PAINT.prob = addChance(p.PAINT.prob, chance);
+				break;
 			default:
 				break;
 		}
@@ -462,7 +479,7 @@ public abstract class AtkModelEntity extends AtkModelAb {
 		String[] par = {
 				"CRIT", "WAVE", "KB", "WARP", "STOP", "SLOW", "WEAK", "POISON", "MOVEWAVE", "CURSE", "SNIPER",
 				"BOSS", "SEAL", "BREAK", "SUMMON", "SATK", "POIATK", "VOLC", "ARMOR", "SPEED", "LETHARGY", "MINIWAVE", "SHIELDBREAK",
-				"MINIVOLC", "METALKILL", "BLAST", "DELAY"
+				"MINIVOLC", "METALKILL", "BLAST", "DELAY", "PAINT"
 		};
 
 		Proc src = interfere(getProc(ind));

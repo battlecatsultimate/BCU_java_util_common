@@ -388,6 +388,18 @@ public class Editors {
 			}
 		}));
 
+		map().put("PAINT", new EditControl<>(Proc.PAINT.class, (t) -> {
+			t.prob = MathUtil.clip(t.prob, 0, 100);
+
+			if (t.prob == 0) {
+				t.time = 0;
+				t.traits.clear();
+				t.type.overwrite = false;
+				t.type.consider = false;
+			} else
+				t.time = Math.max(t.time, 1);
+		}));
+
 		map().put("SPEEDUP", new EditControl<>(Proc.SPEEDUP.class, (t) -> {
 			t.health = MathUtil.clip(t.health, 0, 99);
 			if (t.health == 0)

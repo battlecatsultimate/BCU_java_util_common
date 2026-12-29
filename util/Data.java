@@ -11,6 +11,8 @@ import common.pack.Context.ErrType;
 import common.pack.Context.RunExc;
 import common.pack.Context.SupExc;
 import common.pack.Identifier;
+import common.util.unit.Trait;
+import java.util.ArrayList;
 import common.util.pack.Background;
 import common.util.pack.EffAnim.EffAnimStore;
 import common.util.stage.Music;
@@ -174,6 +176,31 @@ public class Data {
 
 		}
 
+		//temporarily gives an enemy traits
+		@JsonClass(noTag = NoTag.LOAD)
+		public static class PAINT extends ProcItem {
+
+			@JsonClass(noTag = NoTag.LOAD)
+			public static class TYPE extends IntType {
+				//overwrites all traits instead of adding new ones
+				@Order(0)
+				public boolean overwrite;
+				//consider traits
+				@Order(1)
+				public boolean consider;
+			}
+
+			@Order(0)
+			public int prob;
+			@Order(1)
+			public int time;
+			@Order(2)
+			@JsonField(generic = Identifier.class)
+			public ArrayList<Identifier<Trait>> traits = new ArrayList<>();
+			@Order(3)
+			public TYPE type = new TYPE();
+		}
+
 		@JsonClass(noTag = NoTag.LOAD)
 		public static class MOVEWAVE extends ProcItem {
 			@Order(0)
@@ -253,6 +280,8 @@ public class Data {
 							f.set(this, null);
 						else if (f.getType() == String.class)
 							f.set(this, "");
+						else if (f.getType() == ArrayList.class)
+							f.set(this, new ArrayList<>());
 						else
 							throw new Exception("unknown field " + f.getType() + " " + f.getName());
 				} catch (Exception e) {
@@ -271,6 +300,8 @@ public class Data {
 							f.set(ans, ((IntType) f.get(this)).clone());
 						} else if (f.getType() == Identifier.class && f.get(this) != null)
 							f.set(ans, ((Identifier<?>) f.get(this)).clone());
+						else if (f.getType() == ArrayList.class && f.get(this) != null)
+							f.set(ans, copyIds((ArrayList<?>) f.get(this)));
 					return ans;
 				} catch (Exception e) {
 					e.printStackTrace();
@@ -293,6 +324,9 @@ public class Data {
 						} else if (f.getType() == Identifier.class) {
 							if (f.get(this) != null)
 								return true;
+						} else if (f.getType() == ArrayList.class) {
+							if (f.get(this) != null && !((ArrayList<?>) f.get(this)).isEmpty())
+								return true;
 						} else if (f.getType() == String.class) {
 							if (f.get(this) != null && !((String) f.get(this)).isEmpty())
 								return true;
@@ -309,7 +343,7 @@ public class Data {
 			public int get(int i) {
 				try {
 					Field f = getDeclaredFields()[i];
-					if (f.getType() == String.class || f.getType() == Identifier.class)
+					if (f.getType() == String.class || f.getType() == Identifier.class || f.getType() == ArrayList.class)
 						return 0;
 					return f.getType() == int.class ? f.getInt(this) : ((IntType) f.get(this)).toInt();
 				} catch (Exception e) {
@@ -386,6 +420,8 @@ public class Data {
 							f.set(this, f.get(pi));
 						else if (IntType.class.isAssignableFrom(f.getType()))
 							f.set(this, ((IntType) f.get(pi)).clone());
+						else if (f.getType() == ArrayList.class)
+							f.set(this, copyIds((ArrayList<?>) f.get(pi)));
 						else if (f.getType() == Identifier.class) {
 							Identifier<?> id = (Identifier<?>) f.get(pi);
 							f.set(this, id == null ? null : id.clone());
@@ -401,6 +437,14 @@ public class Data {
 			@Override
 			public String toString() {
 				return JsonEncoder.encode(this).toString();
+			}
+
+			private static ArrayList<Object> copyIds(ArrayList<?> list) {
+				ArrayList<Object> ans = new ArrayList<>();
+				if (list != null)
+					for (Object o : list)
+						ans.add(o instanceof Identifier<?> ? ((Identifier<?>) o).clone() : o);
+				return ans;
 			}
 
 		}
@@ -1098,6 +1142,8 @@ public class Data {
 		public final CAMERA CAMERA = new CAMERA();
 		@Order(69)
 		public final INTERFERENCE INTERFERENCE = new INTERFERENCE();
+		@Order(70)
+		public final PAINT PAINT = new PAINT();
 
 		// Talent orbs, shouldn't be given @Order unless allowed as editable fields
 		public final MINIVOLC MINIDEATHSURGE = new MINIVOLC(); // TODO: implement this as a normal ability?
@@ -1493,7 +1539,8 @@ public class Data {
 	public static final int P_TEXT = 67; // Shows a text on the screen
 	public static final int P_CAMERA = 68; // Moves the camera
 	public static final int P_INTERFERENCE = 69; // Improves chance and duration of disruptive effects
-	public static final byte PROC_TOT = 70;
+	public static final int P_PAINT = 70; // Temporarily gives an enemy traits
+	public static final byte PROC_TOT = 71;
 	public static final byte PROC_WIDTH = 6;
 
 	public static final int SCORE_WEAK = 0;
@@ -1577,7 +1624,8 @@ public class Data {
 			true, //cooldown decrease
 			false, //text
 			false, //camera
-			true //interference
+			true, //interference
+			false //paint
 	};
 
 	/**
@@ -1615,7 +1663,7 @@ public class Data {
 	//procs which the interference ability can improve
 	public static final int[] INTERFERENCE_TARGETS = {
 			P_KB, P_STOP, P_SLOW, P_CRIT, P_WAVE, P_MINIWAVE, P_VOLC, P_WEAK, P_BREAK, P_SHIELDBREAK, P_WARP, P_CURSE, P_SEAL, P_TIME,
-			P_SNIPER, P_BOSS, P_POISON, P_SATK, P_POIATK, P_ARMOR, P_SPEED, P_MINIVOLC, P_BLAST, P_LETHARGY, P_DELAY
+			P_SNIPER, P_BOSS, P_POISON, P_SATK, P_POIATK, P_ARMOR, P_SPEED, P_MINIVOLC, P_BLAST, P_LETHARGY, P_DELAY, P_PAINT
 	};
 
 	//Procs improved by the official interference ability when it affects all effects
@@ -1638,7 +1686,7 @@ public class Data {
 	 * Procs in this list are removed when an unit is hit and has a barrier or Aku shield active
 	 */
 	public static final byte[] REMOVABLE_PROC = {
-			P_STOP, P_SLOW, P_WEAK, P_CURSE, P_SEAL, P_POISON, P_ARMOR, P_SPEED, P_LETHARGY, P_DELAY
+			P_STOP, P_SLOW, P_WEAK, P_CURSE, P_SEAL, P_POISON, P_ARMOR, P_SPEED, P_LETHARGY, P_DELAY, P_PAINT
 	};
 
 	public static final byte WT_WAVE = 1;
@@ -1865,7 +1913,8 @@ public class Data {
 	public static final byte A_LETHARGY = 67;
 	public static final byte A_LETHARGY_UP = 68;
 	public static final byte A_INTERFERENCE = 69;
-	public static final byte A_TOT = 70;
+	public static final byte A_PAINT = 70;
+	public static final byte A_TOT = 71;
 	public static final byte[] A_POIS = { A_POI0, A_POI1, A_POI2, A_POI3, A_POI4, A_POI5, A_POI6, A_POI7 };
 
 	// atk type index used in filter page

@@ -18,10 +18,10 @@ import java.util.TreeSet;
 @JsonClass(noTag = NoTag.LOAD)
 public abstract class CustomEntity extends DataEntity {
 
-	public static int SPECIAL_ATTACK_COUNT = 7;
+	public static int SPECIAL_ATTACK_COUNT = 8;
 
 	@JsonField(gen = GenType.GEN)
-	public AtkDataModel rev, res, bur, resu, revi, glas, cntr; // special attacks
+	public AtkDataModel rev, res, bur, resu, revi, glas, cntr, aura; // special attacks
 
 	@JsonField(gen = GenType.GEN)
 	public AtkDataModel rep; // common
@@ -153,6 +153,8 @@ public abstract class CustomEntity extends DataEntity {
 			return glas;
 		if (ind == atks.length + 6)
 			return cntr;
+		if (ind == atks.length + 7)
+			return aura;
 
 		return null;
 	}
@@ -246,6 +248,11 @@ public abstract class CustomEntity extends DataEntity {
 	}
 
 	@Override
+	public AtkDataModel getAura() {
+		return aura;
+	}
+
+	@Override
 	public int getTBA() {
 		return Math.abs(tba);
 	}
@@ -308,6 +315,8 @@ public abstract class CustomEntity extends DataEntity {
 			ans |= getRevive().isLD();
 		if (getGlass() != null)
 			ans |= getGlass().isLD();
+		if (getAura() != null)
+			ans |= getAura().isLD();
 		return ans;
 	}
 
@@ -339,6 +348,8 @@ public abstract class CustomEntity extends DataEntity {
 			ans |= getRevive().isOmni();
 		if (getGlass() != null)
 			ans |= getGlass().isOmni();
+		if (getAura() != null)
+			ans |= getAura().isOmni();
 		return ans;
 	}
 
@@ -399,6 +410,7 @@ public abstract class CustomEntity extends DataEntity {
 		resu = ce.resu != null ? new AtkDataModel(this, ce.resu) : null;
 		revi = ce.revi != null ? new AtkDataModel(this, ce.revi) : null;
 		glas = ce.glas != null ? new AtkDataModel(this, ce.glas) : null;
+		aura = ce.aura != null ? new AtkDataModel(this, ce.aura) : null;
 
 		List<AtkDataModel> temp = new ArrayList<>();
 		List<AtkDataModel> tnew = new ArrayList<>();

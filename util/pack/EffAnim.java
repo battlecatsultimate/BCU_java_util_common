@@ -309,6 +309,12 @@ public class EffAnim<T extends Enum<T> & EffAnim.EffType<T>> extends AnimD<EffAn
 		public EffAnim<DefEff> A_FEVER;
 		@Order(86)
 		public EffAnim<DefEff> A_INTERFERENCE;
+		@Order(87)
+		public EffAnim<DefEff> A_PAINT;
+		@Order(88)
+		public EffAnim<DefEff> A_BLEED;
+		@Order(89)
+		public EffAnim<DefEff> A_CORRODE;
 
 		public EffAnim<?>[] values() {
 			Field[] fld = FieldOrder.getDeclaredFields(EffAnimStore.class);
@@ -711,8 +717,30 @@ public class EffAnim<T extends Enum<T> & EffAnim.EffType<T>> extends AnimD<EffAn
 		VImg vimucd = new VImg(imucd + ".png");
 		ImgCut icimucd = ImgCut.newIns(imucd + ".imgcut");
 		effas.A_IMUATKCD = new EffAnim<>(imucd, vimucd, icimucd, DefEff.values());
+		readPaint();
+		readVenom();
 		readFever();
 	}
+
+	//todo someone do this better
+	public static void readVenom() {
+		EffAnimStore effas = CommonStatic.getBCAssets().effas;
+		effas.A_BLEED = readDefEff("./org/battle/bleed/bleed", "poison_bleed");
+		effas.A_CORRODE = readDefEff("./org/battle/corrode/corrode", "poison_corrode");
+	}
+
+	private static EffAnim<DefEff> readDefEff(String path, String name) {
+		EffAnim<DefEff> eff = new EffAnim<>(path, new VImg(path + ".png"), ImgCut.newIns(path + ".imgcut"), DefEff.values());
+		eff.name = name;
+		return eff;
+	}
+
+	public static void readPaint() {
+		EffAnimStore effas = CommonStatic.getBCAssets().effas;
+		String path = "./org/battle/painted/painted";
+		effas.A_PAINT = new EffAnim<>(path, new VImg(path + ".png"), ImgCut.newIns(path + ".imgcut"), DefEff.values());
+	}
+
 	public static void readFever() {
 		EffAnimStore effas = CommonStatic.getBCAssets().effas;
 		String path = "./org/battle/fever/FeverEffect";

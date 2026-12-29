@@ -154,7 +154,7 @@ public class EEnemy extends Entity {
 			else
 				ans = (int) (maxH * basis.b.t().getCannonMagnification(5, BASE_HOLY_ATK_SURFACE));
 
-		ans = critCalc(data.getTraits().contains(UserProfile.getBCData().traits.get(TRAIT_METAL)), ans, atk);
+		ans = critCalc(traits.contains(UserProfile.getBCData().traits.get(TRAIT_METAL)), ans, atk);
 
 		// Perform Orb
 		ans += EUnit.OrbHandler.getOrbAtk(atk, this);
@@ -181,7 +181,8 @@ public class EEnemy extends Entity {
 
 	@Override
 	public boolean damaged(AttackAb atk) {
-		hit = 2;
+		if (!atk.isSilent())
+			hit = 2;
 		return super.damaged(atk);
 	}
 

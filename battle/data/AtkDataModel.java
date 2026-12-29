@@ -19,6 +19,12 @@ public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataM
 	public final CustomEntity ce;
 	public String str = "";
 	public int atk, pre = 1, ld0, ld1, targ = TCH_N, count = -1, dire = 1, alt = 0, move = 0;
+	/**
+	 * HIT_ options of this attack, negative while not converted from {@link #dire} yet.
+	 * dire is only kept for older versions and for code telling friendly attacks apart
+	 * i hope this works
+	 */
+	public int hit = -1;
 	public boolean range = true, specialTrait = false; //Special trait makes attacks that ignore traits consider traits, and attacks that don't do
 
 	//sound which is played when this attack hits something, {@code null} uses the default hit sound
@@ -45,6 +51,7 @@ public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataM
 		range = adm.range;
 		specialTrait = adm.specialTrait;
 		dire = adm.dire;
+		hit = adm.hit;
 		sound = adm.sound == null ? null : adm.sound.clone();
 		set = adm.set;
 		count = adm.count;
@@ -69,6 +76,7 @@ public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataM
 		atk = dat[i][0];
 		range = am.isRange();
 		dire = am.getDire();
+		hit = am.getHit();
 		sound = am.getSound();
 		set = am.getSet();
 		count = am.loopCount();
@@ -100,6 +108,51 @@ public class AtkDataModel extends Data implements MaskAtk, BasedCopable<AtkDataM
 	@Override
 	public int getDire() {
 		return dire;
+	}
+
+	@Override
+	public int getHit() {
+		if (hit < 0)
+			hit = convertDire();
+
+		return hit;
+	}
+
+	public void setHit(int val) {
+		hit = val;
+
+		boolean enemy = (val & HIT_ENEMY) != 0;
+		boolean ally = (val & HIT_ALLY) != 0;
+
+		if (enemy)
+			dire = ally ? 2 : 1;
+		else if (ally)
+			dire = -1;
+		else if ((val & HIT_SELF) != 0)
+			dire = 3;
+		else
+			dire = (val & HIT_SOUND) != 0 ? 4 : 0;
+	}
+
+
+	//converts the old dire value into HIT_ options
+	private int convertDire() {
+		int self = ld0 <= 0 && ld1 >= 0 ? HIT_SELF : 0;
+
+		switch (dire) {
+			case -1:
+				return HIT_ALLY | self | HIT_SOUND;
+			case 0:
+				return 0;
+			case 2:
+				return HIT_ENEMY | HIT_ALLY | self | HIT_SOUND;
+			case 3:
+				return HIT_SELF | HIT_SOUND;
+			case 4:
+				return HIT_SOUND;
+			default:
+				return HIT_ENEMY | HIT_SOUND;
+		}
 	}
 
 	@Override

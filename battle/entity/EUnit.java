@@ -217,7 +217,7 @@ public class EUnit extends Entity {
 	public void update() {
 		super.update();
 
-		traits = status[P_CURSE][0] == 0 && status[P_SEAL][0] == 0 ? data.getTraits() : new ArrayList<>();
+		traits = status[P_CURSE][0] == 0 && status[P_SEAL][0] == 0 ? paintedOrOwnTraits() : new ArrayList<>();
 		if (isSpirit && atkm.atkTime == 0)
 			kill(KillMode.SPIRIT);
 	}

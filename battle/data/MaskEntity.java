@@ -171,6 +171,10 @@ public interface MaskEntity extends BattleStatic {
 		return null;
 	}
 
+	default AtkDataModel getAura() {
+		return null;
+	}
+
 	int getSpeed();
 
 	int getWill();

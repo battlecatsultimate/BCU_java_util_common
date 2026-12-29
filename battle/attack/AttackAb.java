@@ -26,18 +26,11 @@ public abstract class AttackAb extends BattleObj {
 
 	public int touch = TCH_N, dire, canon = -2, waveType = 0, volcType = 0;
 
-	// the way these are added aren't ideal but it works
-	//dire that hits both allies and enemies
-	public static final int DIRE_ALL = 2;
-	//dire that makes the enemy hitself only, haha idiot
-	public static final int DIRE_SELF = 3;
-	//dire that hits nothing like dire 0, but always plays its sound, for convenience reasons
-	public static final int DIRE_DUMMY = 4;
 	/**
-	 * Special target mode of the attack. 0 means the targets are decided only by {@link #dire},
-	 * {@link #DIRE_ALL} and {@link #DIRE_SELF} are the special target modes
+	 * who is targeted through new dire, as a combination of the HIT_ENEMY, HIT_ALLY and HIT_SELF constants of {@link MaskAtk}.
+	 * {@link #dire} is flipped for attacks which only assist allies, and 0 for attacks without targets
 	 */
-	public int hitMode = 0;
+	public int hitMode = MaskAtk.HIT_ENEMY;
 
 	protected final Proc proc;
 	protected final List<AbEntity> capt = new ArrayList<>();
@@ -82,6 +75,15 @@ public abstract class AttackAb extends BattleObj {
 		this.layer = a.layer;
 		this.isLongAtk = isLongAtk;
 		SPtr = a.SPtr;
+	}
+
+	//hits of aura attacks (including their waves, surges and blasts) have no sound and no hit effect, because that would be really annoying
+	public boolean isSilent() {
+		return attacker != null && matk != null && matk == attacker.data.getAura();
+	}
+	//whether the attack has its sound turned off
+	public boolean isMuted() {
+		return matk != null && (matk.getHit() & MaskAtk.HIT_SOUND) == 0;
 	}
 
 	/**
@@ -255,25 +257,32 @@ public abstract class AttackAb extends BattleObj {
 	 * @return Entities that can be hit
 	 */
 	protected List<AbEntity> getTargetsInRange(float d0, float d1, float blindSpot) {
-		if (hitMode == DIRE_SELF) {
-			List<AbEntity> ans = new ArrayList<>();
+		if (hitMode == MaskAtk.HIT_ENEMY)
+			return getSide(-dire, d0, d1, blindSpot);
 
-			if (attacker != null)
+		List<AbEntity> ans = new ArrayList<>();
+
+		if (hitMode == 0)
+			return ans;
+
+		int own = model.getDire();
+
+		if ((hitMode & MaskAtk.HIT_ENEMY) != 0)
+			ans.addAll(getSide(-own, d0, d1, blindSpot));
+
+		if ((hitMode & MaskAtk.HIT_ALLY) != 0)
+			for (AbEntity ent : getSide(own, d0, d1, blindSpot))
+				if (ent != attacker && !ans.contains(ent))
+					ans.add(ent);
+
+		if ((hitMode & MaskAtk.HIT_SELF) != 0 && attacker != null)
+			if (this == origin || hitMode == MaskAtk.HIT_SELF || getSide(own, d0, d1, blindSpot).contains(attacker))
 				ans.add(attacker);
 
-			return ans;
-		}
-
-		List<AbEntity> ans = blindSpot < 0 ? model.b.inRange(touch, -dire, d0, d1, excludeRightEdge) : model.b.inRange(touch, -dire, d0, d1, excludeRightEdge, blindSpot);
-
-		if (hitMode == DIRE_ALL) {
-			List<AbEntity> allies = blindSpot < 0 ? model.b.inRange(touch, dire, d0, d1, excludeRightEdge) : model.b.inRange(touch, dire, d0, d1, excludeRightEdge, blindSpot);
-
-			for (AbEntity ent : allies)
-				if (!ans.contains(ent))
-					ans.add(ent);
-		}
-
 		return ans;
+	}
+
+	private List<AbEntity> getSide(int side, float d0, float d1, float blindSpot) {
+		return blindSpot < 0 ? model.b.inRange(touch, side, d0, d1, excludeRightEdge) : model.b.inRange(touch, side, d0, d1, excludeRightEdge, blindSpot);
 	}
 }

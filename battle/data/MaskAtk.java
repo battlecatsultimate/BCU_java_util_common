@@ -8,6 +8,17 @@ import common.util.stage.Music;
 
 public interface MaskAtk extends BattleStatic {
 
+	//options of getHit
+	int HIT_ENEMY = 1;
+	int HIT_ALLY = 2;
+	int HIT_SELF = 4;
+	int HIT_SOUND = 8;
+
+	//who is hit by this attack and whether it plays sounds, as a combination of the HIT_ constants
+	default int getHit() {
+		return HIT_ENEMY | HIT_SOUND;
+	}
+
 	default int getAltAbi() {
 		return 0;
 	}
@@ -33,11 +44,10 @@ public interface MaskAtk extends BattleStatic {
 		return null;
 	}
 	/**
-	 * Whether this attack damages opponents, so it should be counted in the total damage. <br>
-	 * dire 0 isn't an attack, -1 assists allies, 2 hits both allies and enemies, 3 only hits the attacker itself and 4 is a dummy which only plays a sound
+	 * Whether this attack damages opponents, so it should be counted in the total damage
 	 */
 	default boolean hitsOpponents() {
-		return getDire() > 0 && getDire() < 3;
+		return (getHit() & HIT_ENEMY) != 0;
 	}
 
 	int getLongPoint();
