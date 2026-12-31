@@ -56,6 +56,16 @@ public interface MaskAtk extends BattleStatic {
 		return 0;
 	}
 
+	//move attack frames, 0 is default and instant
+	default int getMoveTime() {
+		return 0;
+	}
+
+	//move attack easing, -1 for ease out, 0 for no easing, 1 for ease in
+	default int getMoveEase() {
+		return 0;
+	}
+
 	boolean getSPtrait();
 
 	Proc getProc();

@@ -301,10 +301,9 @@ public abstract class AtkModelEntity extends AtkModelAb {
 	}
 
 	protected void extraAtk(int ind) {
-		if (data.getAtkModel(ind).getMove() != 0) {
-			e.pos += data.getAtkModel(ind).getMove() * e.dire;
-			e.lastPosition = e.pos;
-		}
+		MaskAtk atk = data.getAtkModel(ind);
+		if (atk.getMove() != 0)
+			e.startMove(atk.getMove(), atk.getMoveTime(), atk.getMoveEase());
 		if (data.getAtkModel(ind).getAltAbi() != 0)
 			e.altAbi(data.getAtkModel(ind).getAltAbi());
 		if (abis[ind] == 1) {

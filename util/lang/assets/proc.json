@@ -1773,8 +1773,7 @@
         "full_name": "Paint",
         "tooltip": "Temporarily gives the target traits",
         "format": [
-            "(prob)% chance to paint targets for (_dispTime(time)), [(type.overwrite){replacing their traits with}(!type.overwrite){adding the traits}] (_traits(traits))",
-            "[(type.consider)]"
+            "(prob)% chance to paint targets for (_dispTime(time)), [(type.overwrite){replacing their traits with}(!type.overwrite){adding the traits}] (_traits(traits))"
         ],
         "class": {
             "prob": {

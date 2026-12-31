@@ -897,6 +897,7 @@ public abstract class Entity extends AbEntity {
 				return;
 			float d = tempKBdist;
 			tempKBtype = -1;
+			e.stopMove();
 			e.walking = false;
 			e.atkm.stopAtk();
 			e.kbTime = KB_TIME[t];
@@ -1619,6 +1620,9 @@ public abstract class Entity extends AbEntity {
 	 * frames passed since the last aura attack
 	 */
 	private int auraTime;
+
+	//timed attack movement, done once moveTick reaches moveTime
+	private int moveDist, moveTime, moveTick, moveEase;
 
 	public final Proc proc;
 
@@ -2397,6 +2401,7 @@ public abstract class Entity extends AbEntity {
 		if (kbTime == -1)
 			return;
 		kbTime = -1;
+		stopMove();
 		atkm.stopAtk();
 		anim.kill();
 		basis.checkGuard();
@@ -2414,6 +2419,7 @@ public abstract class Entity extends AbEntity {
 	 * This function stops enemy attack when continue is used
 	 */
 	public void cont() {
+		stopMove();
 		atkm.stopAtk();
 		anim.cont();
 	}
@@ -2661,12 +2667,58 @@ public abstract class Entity extends AbEntity {
 		else if (status[P_STOP][0] == 0) {
 			if (kbTime < -1)
 				updateBurrow();
-			else if (kbTime == 0 && walking && !checkTouch())
+			else if (kbTime == 0 && walking && moveTick >= moveTime && !checkTouch())
 				updateMove(0);
 		}
 
 		zx.updateRevive();
+		updateAttackMove();
 		updateAura();
+	}
+
+	//move attack
+	public void startMove(int dist, int time, int ease) {
+		stopMove();
+
+		if (time <= 0) {
+			pos += dist * dire;
+			lastPosition = pos;
+			return;
+		}
+
+		moveDist = dist;
+		moveTime = time;
+		moveEase = ease;
+	}
+
+	private void stopMove() {
+		moveTime = 0;
+		moveTick = 0;
+	}
+
+	private void updateAttackMove() {
+		if (moveTick >= moveTime || status[P_STOP][0] != 0)
+			return;
+
+		// bases are updated during time stop as well
+		if (isBase && basis.s_stop > 0 && (getAbi() & AB_TIMEI) == 0)
+			return;
+
+		float before = easeMove(moveTick / (float) moveTime);
+		moveTick++;
+
+		pos += (easeMove(moveTick / (float) moveTime) - before) * moveDist * dire;
+		lastPosition = pos;
+	}
+
+	private float easeMove(float x) {
+		if (moveEase > 0)
+			return x * x;
+
+		if (moveEase < 0)
+			return x * (2 - x);
+
+		return x;
 	}
 
 	//aura attack, pre atk is attack interval
@@ -2885,6 +2937,7 @@ public abstract class Entity extends AbEntity {
 	}
 
 	private void startBurrow() {
+		stopMove();
 		status[P_BURROW][0]--;
 		status[P_BURROW][2] = anim.setAnim(UType.BURROW_DOWN, false);
 		kbTime = -2;
