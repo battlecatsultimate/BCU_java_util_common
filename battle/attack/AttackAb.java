@@ -179,7 +179,7 @@ public abstract class AttackAb extends BattleObj {
 					else
 						proc.CRIT.mult *= (100 - imus.CRITI.block) / 100.0;
 				}
-				if (proc.POISON.damage != 0 && imus.IMUPOI.block != 0 && Proc.checkSmartImu(proc.POISON.damage, imus.IMUPOI.smartImu, imus.IMUPOI.block < 0)) {
+				if (proc.POISON.damage != 0 && imus.IMUPOI.block != 0 && imus.IMUPOI.covers(proc.POISON.type.damage_type) && Proc.checkSmartImu(proc.POISON.damage, imus.IMUPOI.smartImu, imus.IMUPOI.block < 0)) {
 					if (imus.IMUPOI.block > 0)
 						blocked = true;
 					if (imus.IMUPOI.block == 100)

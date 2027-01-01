@@ -811,11 +811,11 @@
         "abbr_name": "imu. Veneno",
         "full_name": "Inmune/Resistente ante el Veneno",
         "tooltip": null,
-        "format": ["[(mult!=0&block!=100){[(mult==100){Inmune}(mult<100&mult>0){Resistente}(mult<0){Débil}] ante Veneno",
+        "format": ["[(mult!=0&block!=100){[(mult==100){Inmune}(mult<100&mult>0){Resistente}(mult<0){Débil}] ante [(type==0){Veneno}(type==1){Quemadura}(type==2){Envenenamiento}(type==3){Sangrado}(type==4){Corrosión}]",
             "[(mult<100&mult>0){ (_left)Reduce la duración un (mult)%(_right)}(mult<0){ (_left)Aumenta la duración un (_abs(mult))%(_right)}]",
-            "[(block!=0&block<100){ & }]}][(block!=0){[(block==100){Bloqueador}(block<100&block>0){Absorbedor}(block<0){Aumentador}] de Veneno",
+            "[(block!=0&block<100){ & }]}][(block!=0){[(block==100){Bloqueador}(block<100&block>0){Absorbedor}(block<0){Aumentador}] de [(type==0){Veneno}(type==1){Quemadura}(type==2){Envenenamiento}(type==3){Sangrado}(type==4){Corrosión}]",
             "[(block<100&block>0){ (_left)Reduce la duración un (block)%(_right)}(block<0){ (_left)Aumenta la duración un (_abs(block))%(_right)}]}]",
-            "[(smartImu!=0){. Solo afecta al veneno [(smartImu>0){perjudicial}(smartImu<0){curativo}]}]"],
+            "[(smartImu!=0){. Solo afecta a [(type==0){Veneno}(type==1){Quemadura}(type==2){Envenenamiento}(type==3){Sangrado}(type==4){Corrosión}] [(smartImu>0){perjudicial}(smartImu<0){curativo}]}]"],
         "class": {
             "mult": {
                 "name": "porcentaje",
@@ -828,7 +828,8 @@
             "smartImu": {
                 "name": "Ignorar",
                 "tooltip": "0 = Resiste todo tipo de veneno, 1 = Solo resistente ante veneno perjudicial, -1 = Solo resistente ante veneno curativo"
-            }
+            },
+            "type": {"name": "tipo", "tooltip": "0 = Todos, 1 = Quemadura, 2 = Envenenamiento, 3 = Sangrado, 4 = Corrosión"}
         }
     },
     "BOSS": {

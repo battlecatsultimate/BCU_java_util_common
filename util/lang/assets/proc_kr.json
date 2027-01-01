@@ -1195,8 +1195,8 @@
         "full_name": "맹독 무효",
         "tooltip": "맹독 능력을 무효화합니다. 설정된 값에 따라 버프만 받아들이게 할 수도 있습니다",
         "format": [
-            "[(block==0){맹독[(mult==100){ 무효}(mult<100&mult>0){ 내성}(mult<0){에 약함}]}(block!=0){맹독 [(block>0&block<100){약화}(block==100){삭제}(block<0){강화}]}]",
-            "[(block==0&mult!=0&mult<100){ (_left)맹독 시간 (_abs(mult))% 만큼 [(mult>0){감소}(mult<0){증가}](_right)}(block<100&block!=0){ (_left)공격 받는 모든 아군의 맹독 시간 (_abs(block))% 만큼 [(block>0){감소}(block<0){증가}](_right)}]"
+            "[(block==0){[(type==0){맹독}(type==1){화상}(type==2){독}(type==3){출혈}(type==4){부식}][(mult==100){ 무효}(mult<100&mult>0){ 내성}(mult<0){에 약함}]}(block!=0){[(type==0){맹독}(type==1){화상}(type==2){독}(type==3){출혈}(type==4){부식}] [(block>0&block<100){약화}(block==100){삭제}(block<0){강화}]}]",
+            "[(block==0&mult!=0&mult<100){ (_left)[(type==0){맹독}(type==1){화상}(type==2){독}(type==3){출혈}(type==4){부식}] 시간 (_abs(mult))% 만큼 [(mult>0){감소}(mult<0){증가}](_right)}(block<100&block!=0){ (_left)공격 받는 모든 아군의 [(type==0){맹독}(type==1){화상}(type==2){독}(type==3){출혈}(type==4){부식}] 시간 (_abs(block))% 만큼 [(block>0){감소}(block<0){증가}](_right)}]"
         ],
         "class": {
             "mult": {
@@ -1210,7 +1210,8 @@
             "smartImu": {
                 "name": "무시",
                 "tooltip": "0 = 버프 디버프 상관없이 전부 무시합니다\n1 = 디버프만 무시합니다\n-1 = 버프만 무시합니다"
-            }
+            },
+            "type": {"name": "종류", "tooltip": "0 = 전부, 1 = 화상, 2 = 독, 3 = 출혈, 4 = 부식"}
         }
     },
     "IMUMOVING": {

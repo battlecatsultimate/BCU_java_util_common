@@ -233,6 +233,8 @@ public class Editors {
 					(base.field.f0.getDeclaringClass() == int.class && base.field.getInt() > 0);
 			if (item instanceof Proc.IMUAD)
 				setComponentVisibility(this, item.exists(), 2);
+			else if (item instanceof Proc.IMUPOI)
+				setComponentVisibility(this, item.exists(), 2, 3);
 			else if (item instanceof Proc.BSTHUNT) {
 				Proc.BSTHUNT p = (Proc.BSTHUNT) item;
 				setComponentVisibility(this, p.active == 1, 1);
@@ -309,6 +311,16 @@ public class Editors {
 				t.smartImu = MathUtil.clip(t.smartImu, -1, 1);
 			else
 				t.smartImu = 0;
+		});
+
+		EditControl<Proc.IMUPOI> imupoi = new EditControl<>(Proc.IMUPOI.class, (t) -> {
+			t.mult = Math.min(t.mult, 100);
+			t.block = Math.min(t.block, 100);
+			if (t.mult != 0 || t.block != 0) {
+				t.smartImu = MathUtil.clip(t.smartImu, -1, 1);
+				t.type = MathUtil.clip(t.type, 0, 4);
+			} else
+				t.smartImu = t.type = 0;
 		});
 
 		EditControl<Proc.WAVEI> wavei = new EditControl<>(Proc.WAVEI.class, (t) -> t.mult = Math.min(t.mult, 100));
@@ -787,7 +799,7 @@ public class Editors {
 				t.type = 0;
 		}));
 
-		map().put("IMUPOI", imuad);
+		map().put("IMUPOI", imupoi);
 
 		map().put("IMUARMOR", imuad);
 

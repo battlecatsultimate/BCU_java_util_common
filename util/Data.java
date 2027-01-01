@@ -82,6 +82,23 @@ public class Data {
 		}
 
 		@JsonClass(noTag = NoTag.LOAD)
+		public static class IMUPOI extends ProcItem {
+			@Order(0)
+			public int mult;
+			@Order(1)
+			public int block;
+			@Order(2)
+			public int smartImu;
+			@Order(3)
+			public int type;
+
+			// 0 covers every venom, otherwise 1 burn, 2 poison, 3 bleed, 4 corrode
+			public boolean covers(int damageType) {
+				return type == 0 || type == damageType + 1;
+			}
+		}
+
+		@JsonClass(noTag = NoTag.LOAD)
 		public static class DMGCUT extends ProcItem {
 			@JsonClass(noTag = NoTag.LOAD)
 			public static class TYPE extends IntType {
@@ -1075,7 +1092,7 @@ public class Data {
 		@Order(35)
 		public final IMU IMUSUMMON = new IMU();
 		@Order(36)
-		public final IMUAD IMUPOI = new IMUAD();
+		public final IMUPOI IMUPOI = new IMUPOI();
 		@Order(37)
 		public final IMU IMUPOIATK = new IMU();
 		@Order(38)

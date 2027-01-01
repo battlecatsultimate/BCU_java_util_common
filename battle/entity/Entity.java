@@ -2224,7 +2224,7 @@ public abstract class Entity extends AbEntity {
 		}
 
 		if (atkProc.POISON.time > 0) {
-			int res = Proc.checkSmartImu(atkProc.POISON.damage, getProc().IMUPOI.smartImu, getProc().IMUPOI.mult < 0) ? getProc().IMUPOI.mult : 0;
+			int res = getProc().IMUPOI.covers(atkProc.POISON.type.damage_type) && Proc.checkSmartImu(atkProc.POISON.damage, getProc().IMUPOI.smartImu, getProc().IMUPOI.mult < 0) ? getProc().IMUPOI.mult : 0;
 
 			if (res < 100) {
 				POISON ws = (POISON) atkProc.POISON.clone();
